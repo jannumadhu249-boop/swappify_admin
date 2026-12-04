@@ -1,0 +1,53 @@
+{
+  "name": "main-vite-js",
+  "private": true,
+  "version": "5.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host --port 4545",
+    "build": "vite build",
+    "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
+    "preview": "vite preview --host --port 4545"
+  },
+  "dependencies": {
+    "@casl/react": "3.1.0",
+    "@ckeditor/ckeditor5-build-classic": "^41.4.2",
+    "@ckeditor/ckeditor5-react": "^11.0.1",
+    "@emotion/cache": "11.13.1",
+    "@emotion/react": "11.13.3",
+    "@emotion/styled": "^11.13.5",
+    "@mui/icons-material": "6.1.1",
+    "@mui/lab": "6.0.0-beta.10",
+    "@mui/material": "6.1.1",
+    "@mui/utils": "6.1.1",
+    "@svgr/rollup": "8.1.0",
+    "@tabler/icons": "1.119.0",
+    "@tabler/icons-react": "^2.39.0",
+    "apexcharts": "^5.3.6",
+    "axios": "^1.13.2",
+    "i18next": "24.0.5",
+    "lodash": "4.17.21",
+    "prop-types": "15.8.1",
+    "react": "^19.0.0-rc-02c0e824-20241028",
+    "react-apexcharts": "^1.9.0",
+    "react-dom": "19.0.0",
+    "react-helmet": "6.1.0",
+    "react-i18next": "15.1.3",
+    "react-router": "7.0.2",
+    "react-router-dom": "^7.10.1",
+    "react-top-loading-bar": "^2.3.1",
+    "simplebar": "6.2.7",
+    "simplebar-react": "3.2.6",
+    "stylis-plugin-rtl": "2.1.1",
+    "swr": "^2.3.7",
+    "yup": "1.4.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "eslint": "9.10.0",
+    "eslint-plugin-react": "7.37.2",
+    "eslint-plugin-react-hooks": "5.1.0",
+    "eslint-plugin-react-refresh": "0.4.16",
+    "vite": "6.0.11"
+  }
+}

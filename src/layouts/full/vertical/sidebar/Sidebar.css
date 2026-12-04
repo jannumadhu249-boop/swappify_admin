@@ -1,0 +1,107 @@
+/* =========================================================
+   Bydho Admin — Advanced Vertical Sidebar Styles
+   ========================================================= */
+
+.bydho-sidebar-root {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* Header / Brand Logo Area */
+.bydho-sidebar-logo-wrap {
+  padding: 14px 16px;
+  min-height: 82px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 1px solid rgba(145, 158, 171, 0.18);
+  background: linear-gradient(
+    135deg,
+    rgba(93, 135, 255, 0.06) 0%,
+    rgba(93, 135, 255, 0.01) 60%,
+    transparent 100%
+  );
+  transition: padding 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.bydho-sidebar-logo-wrap.is-mini {
+  padding: 14px 8px;
+}
+
+.bydho-sidebar-logo-img {
+  height: 76px;
+  width: 205px;
+  object-fit: contain;
+  transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+    height 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.bydho-sidebar-logo-img.is-mini {
+  height: 44px;
+  width: 56px;
+}
+
+/* Scrollable Navigation Area */
+.bydho-sidebar-scroll {
+  flex-grow: 1;
+  overflow: hidden;
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+/* Navigation Item Polish */
+.bydho-nav-item {
+  position: relative;
+  transition: background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+    color 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.18s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.bydho-nav-item:hover {
+  transform: translateX(2px);
+}
+
+.bydho-nav-item.active {
+  box-shadow: 0 4px 12px rgba(93, 135, 255, 0.28);
+}
+
+/* Nested Collapse Guide Line */
+.bydho-nav-submenu {
+  position: relative;
+  margin-left: 18px;
+  padding-left: 8px;
+  border-left: 1.5px dashed rgba(145, 158, 171, 0.35);
+}
+
+.bydho-nav-submenu.is-mini {
+  margin-left: 0;
+  padding-left: 0;
+  border-left: none;
+}
+
+/* Subtle Footer Strip */
+.bydho-sidebar-footer {
+  padding: 10px 16px;
+  border-top: 1px solid rgba(145, 158, 171, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(
+    0deg,
+    rgba(93, 135, 255, 0.04) 0%,
+    transparent 100%
+  );
+}
+
+.bydho-sidebar-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #13deb9;
+  box-shadow: 0 0 0 3px rgba(19, 222, 185, 0.22);
+  flex-shrink: 0;
+}
