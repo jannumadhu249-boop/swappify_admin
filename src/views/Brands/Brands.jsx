@@ -57,7 +57,7 @@ import axios from 'axios';
 
 // components
 import PageContainer from 'src/components/container/PageContainer';
-import { URLS, imageUrl } from '../../Url';
+import { URLS, getMediaUrl } from '../../Url';
 
 /**
  * Custom Pagination Actions Component
@@ -275,11 +275,7 @@ const Brands = () => {
 
     // Set image preview if exists
     if (brand.image) {
-      setImagePreview(
-        brand.image.startsWith('http')
-          ? brand.image
-          : `${imageUrl}${brand.image}`
-      );
+      setImagePreview(getMediaUrl(brand.image) || null);
     } else {
       setImagePreview(null);
     }
@@ -763,7 +759,7 @@ const Brands = () => {
                       </TableCell>
                       <TableCell>
                         <Avatar
-                          src={brand.image ? (brand.image.startsWith('http') ? brand.image : `${imageUrl}${brand.image}`) : null}
+                          src={brand.image ? getMediaUrl(brand.image) : null}
                           alt={brand.name}
                           variant="rounded"
                           sx={{ width: 50, height: 50 }}
@@ -1055,7 +1051,7 @@ const Brands = () => {
                 {/* Brand Image */}
                 <Box sx={{ textAlign: 'center' }}>
                   <Avatar
-                    src={viewBrand.image ? (viewBrand.image.startsWith('http') ? viewBrand.image : `${imageUrl}${viewBrand.image}`) : null}
+                    src={viewBrand.image ? getMediaUrl(viewBrand.image) : null}
                     alt={viewBrand.name}
                     variant="rounded"
                     sx={{ width: 120, height: 120, mx: 'auto', mb: 2 }}

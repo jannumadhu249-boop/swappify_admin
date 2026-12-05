@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import Button from '@mui/material/Button';
@@ -24,7 +24,10 @@ import {
   IconMailCheck,
 } from '@tabler/icons-react';
 
+import axios from 'axios';
+
 import logo from '../../assets/images/logos/swapify-logo.png';
+import { URLS } from '../../Url';
 
 // components
 import PageContainer from 'src/components/container/PageContainer';
@@ -340,18 +343,40 @@ const PasswordStrength = ({ value, panelBorder }) => {
   );
 };
 
+const getApiErrorMessage = (err, fallback) => {
+  if (err.response) {
+    return err.response.data?.message || fallback;
+  }
+  if (err.request) {
+    return 'Network error. Please check your connection and try again.';
+  }
+  return fallback;
+};
+
+const isApiSuccess = (data) => {
+  if (!data) return false;
+  if (typeof data.success === 'boolean') return data.success;
+  if (typeof data.status === 'boolean') return data.status;
+  return true;
+};
+
+const extractUserId = (data) =>
+  data?.userId ||
+  data?.data?.userId ||
+  data?.user?._id ||
+  data?.data?._id ||
+  data?._id ||
+  '';
+
 /**
  * ForgotPassword Component — OTP based account recovery
  *
- * Step 1: enter admin email  → request a 6-digit one-time code
- * Step 2: enter the OTP      → verify identity
- * Step 3: new + confirm      → reset the password
- *
- * NOTE: `URLS` has no OTP/reset endpoints yet, so the three service calls
- * below simulate the round trip so every UI state stays testable. Each is
- * marked with a TODO showing exactly where the real request belongs.
+ * Step 1: enter admin email  → request a 6-digit one-time code (`URLS.ForgotPassword`)
+ * Step 2: enter the OTP      → verify identity (`URLS.VerifyForgotPassword`)
+ * Step 3: new + confirm      → reset the password (`URLS.ResetPassword`)
  */
 const ForgotPassword = () => {
+  const navigate = useNavigate();
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
   const panelBorder = isDark ? alpha('#FFFFFF', 0.1) : alpha('#0F172A', 0.08);
@@ -361,12 +386,14 @@ const ForgotPassword = () => {
   const [step, setStep] = useState(0); // 0 email · 1 otp · 2 password · 3 done
   const [email, setEmail] = useState('');
   const [otpSentTo, setOtpSentTo] = useState('');
+  const [userId, setUserId] = useState('');
   const [otp, setOtp] = useState(Array(OTP_LENGTH).fill(''));
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
 
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState('');
+  const [formSuccess, setFormSuccess] = useState('');
   const [loading, setLoading] = useState(false);
   const [resendIn, setResendIn] = useState(0);
 
@@ -384,35 +411,53 @@ const ForgotPassword = () => {
     if (step === 1) otpRefs.current[0]?.focus();
   }, [step]);
 
+  // Redirect to login after password reset succeeds
+  useEffect(() => {
+    if (step !== 3) return undefined;
+    const timer = setTimeout(() => {
+      navigate('/auth/login', { replace: true });
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, [step, navigate]);
+
   const clearError = (key) => {
     if (errors[key]) {
       setErrors((prev) => ({ ...prev, [key]: '' }));
     }
     if (formError) setFormError('');
+    if (formSuccess) setFormSuccess('');
   };
 
   /* ───────────── step 1: request the OTP ───────────── */
 
   const requestOtp = async (address) => {
+    const trimmedEmail = address.trim();
     setLoading(true);
     setFormError('');
+    setFormSuccess('');
 
     try {
-      // TODO: POST to the real OTP request endpoint, e.g.
-      // await axios.post(URLS.ForgotPasswordOtp, { email: address }, {
-      //   headers: { 'Content-Type': 'application/json' },
-      //   timeout: 10000,
-      // });
-      await new Promise((resolve) => {
-        setTimeout(resolve, 900);
-      });
+      const response = await axios.post(
+        URLS.ForgotPassword,
+        { email: trimmedEmail },
+        {
+          headers: { 'Content-Type': 'application/json' },
+          timeout: 10000,
+        },
+      );
 
-      setStep(1);
-      setOtpSentTo(address);
-      setResendIn(RESEND_SECONDS);
+      if (isApiSuccess(response.data)) {
+        const resolvedUserId = extractUserId(response.data);
+        if (resolvedUserId) setUserId(resolvedUserId);
+        setStep(1);
+        setOtpSentTo(trimmedEmail);
+        setResendIn(RESEND_SECONDS);
+      } else {
+        setFormError(response.data?.message || 'We could not send the verification code. Please try again.');
+      }
     } catch (err) {
       console.error('OTP request error:', err);
-      setFormError('We could not send the verification code. Please try again.');
+      setFormError(getApiErrorMessage(err, 'We could not send the verification code. Please try again.'));
     } finally {
       setLoading(false);
     }
@@ -420,29 +465,31 @@ const ForgotPassword = () => {
 
   const handleEmailSubmit = (event) => {
     event.preventDefault();
+    const trimmedEmail = email.trim();
 
-    if (!email.trim()) {
+    if (!trimmedEmail) {
       setErrors({ email: 'Email is required' });
       return;
     }
-    if (!EMAIL_PATTERN.test(email)) {
+    if (!EMAIL_PATTERN.test(trimmedEmail)) {
       setErrors({ email: 'Please enter a valid email address' });
       return;
     }
 
     setErrors({});
-    requestOtp(email);
+    requestOtp(trimmedEmail);
   };
 
   const handleResendOtp = () => {
     if (resendIn > 0 || loading) return;
     setOtp(Array(OTP_LENGTH).fill(''));
-    requestOtp(email);
+    requestOtp(otpSentTo || email);
   };
 
   const handleChangeEmail = () => {
     setStep(0);
     setOtpSentTo('');
+    setUserId('');
     setOtp(Array(OTP_LENGTH).fill(''));
     setErrors({});
     setFormError('');
@@ -501,18 +548,31 @@ const ForgotPassword = () => {
     setErrors({});
     setLoading(true);
     setFormError('');
+    setFormSuccess('');
 
     try {
-      // TODO: POST to the real OTP verification endpoint, e.g.
-      // await axios.post(URLS.VerifyResetOtp, { email, otp: code }, { ... });
-      await new Promise((resolve) => {
-        setTimeout(resolve, 900);
-      });
+      const response = await axios.post(
+        URLS.VerifyForgotPassword,
+        {
+          email: (otpSentTo || email).trim(),
+          otp: code,
+        },
+        {
+          headers: { 'Content-Type': 'application/json' },
+          timeout: 10000,
+        },
+      );
 
-      setStep(2);
+      if (isApiSuccess(response.data)) {
+        const resolvedUserId = extractUserId(response.data);
+        if (resolvedUserId) setUserId(resolvedUserId);
+        setStep(2);
+      } else {
+        setFormError(response.data?.message || 'That code is invalid or expired. Request a new one.');
+      }
     } catch (err) {
       console.error('OTP verification error:', err);
-      setFormError('That code is invalid or expired. Request a new one.');
+      setFormError(getApiErrorMessage(err, 'That code is invalid or expired. Request a new one.'));
     } finally {
       setLoading(false);
     }
@@ -540,21 +600,39 @@ const ForgotPassword = () => {
       return;
     }
 
+    if (!userId) {
+      setFormError('Session expired. Please verify your email and OTP again.');
+      return;
+    }
+
     setErrors({});
     setLoading(true);
     setFormError('');
+    setFormSuccess('');
 
     try {
-      // TODO: POST to the real reset endpoint, e.g.
-      // await axios.post(URLS.ResetPassword, { email, otp: otp.join(''), password: newPassword }, { ... });
-      await new Promise((resolve) => {
-        setTimeout(resolve, 900);
-      });
+      const response = await axios.post(
+        URLS.ResetPassword,
+        {
+          userId,
+          newpassword: newPassword,
+          confirmpassword: confirmPassword,
+        },
+        {
+          headers: { 'Content-Type': 'application/json' },
+          timeout: 10000,
+        },
+      );
 
-      setStep(3);
+      if (isApiSuccess(response.data)) {
+        setFormSuccess(response.data?.message || 'Password reset successfully. Redirecting to sign in...');
+        setStep(3);
+      } else {
+        setFormError(response.data?.message || 'We could not update your password. Please try again.');
+      }
     } catch (err) {
       console.error('Password reset error:', err);
-      setFormError('We could not update your password. Please try again.');
+      setFormError(getApiErrorMessage(err, 'We could not update your password. Please try again.'));
     } finally {
       setLoading(false);
     }
@@ -820,6 +898,26 @@ const ForgotPassword = () => {
             >
               <StepRail active={step} panelBorder={panelBorder} />
 
+              {formSuccess && (
+                <Alert
+                  severity="success"
+                  variant="outlined"
+                  onClose={() => setFormSuccess('')}
+                  sx={{
+                    mb: 2,
+                    borderRadius: 2,
+                    fontSize: '12.5px',
+                    borderColor: alpha('#10B981', 0.35),
+                    bgcolor: alpha('#10B981', isDark ? 0.14 : 0.08),
+                    color: isDark ? '#6EE7B7' : '#047857',
+                    '& .MuiAlert-icon': { color: '#10B981' },
+                    '& .MuiAlert-message': { py: 0.25 },
+                  }}
+                >
+                  {formSuccess}
+                </Alert>
+              )}
+
               {formError && (
                 <Alert
                   severity="error"
@@ -1035,7 +1133,7 @@ const ForgotPassword = () => {
                       isDark={isDark}
                     />
 
-                    <PasswordStrength value={newPassword} panelBorder={panelBorder} />
+                    {/* <PasswordStrength value={newPassword} panelBorder={panelBorder} /> */}
 
                     <PasswordField
                       id="confirmPassword"

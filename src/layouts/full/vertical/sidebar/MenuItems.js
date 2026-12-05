@@ -265,30 +265,30 @@ const Menuitems = [
     title: 'Reports',
     icon: IconFileAnalytics,
     children: [
-      // {
-      //   id: uniqueId(),
-      //   title: 'Payment Reports',
-      //   icon: IconReceipt,
-      //   href: '/reports/payment-reports',
-      // },
-      // {
-      //   id: uniqueId(),
-      //   title: 'Order Reports',
-      //   icon: IconReportAnalytics,
-      //   href: '/reports/order-reports',
-      // },
       {
         id: uniqueId(),
-        title: 'Buyer Wise Reports',
-        icon: IconUserHeart,
-        href: '/reports/buyer-wise-reports',
+        title: 'Product Reports',
+        icon: IconReceipt,
+        href: '/reports/product-reports',
       },
-      // {
-      //   id: uniqueId(),
-      //   title: 'Seller Wise Reports',
-      //   icon: IconBuildingStore,
-      //   href: '/reports/seller-wise-reports',
-      // },
+      {
+        id: uniqueId(),
+        title: 'Customer Reports',
+        icon: IconReportAnalytics,
+        href: '/reports/customer-reports',
+      },
+      {
+        id: uniqueId(),
+        title: 'Ad List Report',
+        icon: IconUserHeart,
+        href: '/reports/report-ad',
+      },
+      {
+        id: uniqueId(),
+        title: 'Ad Report',
+        icon: IconBuildingStore,
+        href: '/reports/report-ad-list',
+      },
     ],
   },
   {
@@ -301,18 +301,18 @@ const Menuitems = [
     icon: IconSettings,
     // href: '/',
     children: [
-      {
-        id: uniqueId(),
-        title: 'Testimonials',
-        icon: IconMessage2,
-        href: '/testimonials',
-      },
-      {
-        id: uniqueId(),
-        title: 'FAQs',
-        icon: IconHelp,
-        href: '/faqs',
-      },
+      // {
+      //   id: uniqueId(),
+      //   title: 'Testimonials',
+      //   icon: IconMessage2,
+      //   href: '/testimonials',
+      // },
+      // {
+      //   id: uniqueId(),
+      //   title: 'FAQs',
+      //   icon: IconHelp,
+      //   href: '/faqs',
+      // },
       {
         id: uniqueId(),
         title: 'Notifications',
@@ -337,25 +337,25 @@ const Menuitems = [
         icon: IconFileDescription,
         href: '/terms-conditions',
       },
-      {
-        id: uniqueId(),
-        title: 'Charges',
-        icon: IconFileInvoice,
-        href: '/charges',
-      },
-      {
-        id: uniqueId(),
-        title: 'Locations',
-        icon: IconMapPin,
-        children: [
-          {
-            id: uniqueId(),
-            title: 'Countries',
-            icon: IconFlag,
-            href: '/countries',
-          },
-        ],
-      },
+      // {
+      //   id: uniqueId(),
+      //   title: 'Charges',
+      //   icon: IconFileInvoice,
+      //   href: '/charges',
+      // },
+      // {
+      //   id: uniqueId(),
+      //   title: 'Locations',
+      //   icon: IconMapPin,
+      //   children: [
+      //     {
+      //       id: uniqueId(),
+      //       title: 'Countries',
+      //       icon: IconFlag,
+      //       href: '/countries',
+      //     },
+      //   ],
+      // },
     ]
   },
 

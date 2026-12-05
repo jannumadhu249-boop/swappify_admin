@@ -3,6 +3,47 @@ import { Delete } from "@mui/icons-material"
 const Url = "http://72.61.116.4:3005/"
 export const imageUrl = "http://72.61.116.4:3005/"
 
+/**
+ * Normalize backend file paths (absolute server paths, Windows paths, relative paths, or full URLs)
+ * into a playable/displayable media URL.
+ */
+export const getMediaUrl = (path) => {
+    if (!path || typeof path !== 'string') return '';
+    const trimmed = path.trim();
+    if (!trimmed) return '';
+    
+    // If already a full URL or data URI, return as-is
+    if (
+        trimmed.startsWith('http://') ||
+        trimmed.startsWith('https://') ||
+        trimmed.startsWith('data:') ||
+        trimmed.startsWith('blob:')
+    ) {
+        return trimmed;
+    }
+    
+    // Normalize all backslashes to forward slashes
+    const normalized = trimmed.replace(/\\/g, '/');
+    
+    // Try to extract the uploads path from various formats:
+    // 1. "/var/www/html/swapify/api/uploads/..." -> "uploads/..."
+    // 2. "C:/Moironix projects/bydho/uploads/..." -> "uploads/..."
+    // 3. "uploads/..." -> "uploads/..."
+    const uploadsMatch = normalized.match(/(?:^|\/)(uploads\/.+)$/i);
+    
+    if (uploadsMatch) {
+        // Found 'uploads/' in the path
+        const cleanPath = uploadsMatch[1];
+        const cleanBase = imageUrl.endsWith('/') ? imageUrl : `${imageUrl}/`;
+        return `${cleanBase}${cleanPath}`;
+    }
+    
+    // If no 'uploads/' found, treat as relative path and clean leading slashes
+    const cleanPath = normalized.replace(/^\/+/, '');
+    const cleanBase = imageUrl.endsWith('/') ? imageUrl : `${imageUrl}/`;
+    return `${cleanBase}${cleanPath}`;
+};
+
 export const URLS = {
     //Authentication
     Login: Url + "v1/swapify/admin/auth/authLogin",
@@ -10,6 +51,9 @@ export const URLS = {
     UpdateProfileImage: Url + "v1/swapify/admin/auth/editprofilepic",
     UpdateProfileDetails: Url + "v1/swapify/admin/auth/updateAdminProfile",
     ChangePassword: Url + "v1/swapify/admin/auth/changeAdminPassword",
+    ForgotPassword: Url + "v1/swapify/admin/auth/generateForgotPasswordOTP",
+    VerifyForgotPassword: Url + "v1/swapify/admin/auth/compareForgotPasswordOTP",
+    ResetPassword: Url + "v1/swapify/admin/auth/resetPassword",
 
     //Departments
     DeleteDepartment: Url + "v1/swapify/admin/department/deleteDepartment",
@@ -153,6 +197,6 @@ export const URLS = {
     AddSpecifications: Url + "v1/swapify/admin/specification/addSpecification",
 
     //Specifications Values
-    GetSpecificationValue: Url + "v1/swapify/admin/specificationValue/addSpecificationValue",
+    GetSpecificationValue: Url + "v1/swapify/admin/specificationValue/getAllSpecificationValues",
     AddSpecidicationValue: Url + "v1/swapify/admin/specificationValue/addSpecificationValue",
 }

@@ -51,35 +51,11 @@ import {
 } from '@mui/icons-material';
 import { IconEye, IconEdit, IconTrash } from '@tabler/icons-react';
 import { useTheme } from '@mui/material/styles';
+import axios from 'axios';
 
 import PageContainer from 'src/components/container/PageContainer';
 import StyledIconButton from 'src/components/shared/StyledIconButton';
-
-const STORAGE_KEYS = {
-  SPECIFICATIONS: 'bydho_specifications',
-  VALUES: 'bydho_specification_values',
-};
-
-const DEFAULT_SPECIFICATIONS = [
-  { _id: 'spec-color', name: 'Color', categoryName: 'Fashion', subCategoryName: '', inputType: 'color', status: 'active' },
-  { _id: 'spec-ram', name: 'RAM', categoryName: 'Electronics', subCategoryName: 'Smartphones', inputType: 'select', status: 'active' },
-  { _id: 'spec-storage', name: 'Storage', categoryName: 'Electronics', subCategoryName: 'Smartphones', inputType: 'select', status: 'active' },
-  { _id: 'spec-size', name: 'Size', categoryName: 'Fashion', subCategoryName: "Men's Wear", inputType: 'multiselect', status: 'active' },
-  { _id: 'spec-material', name: 'Material', categoryName: 'Home & Living', subCategoryName: 'Furniture', inputType: 'select', status: 'active' },
-];
-
-const DEFAULT_VALUES = [
-  { _id: 'val-1', specificationId: 'spec-color', specificationName: 'Color', value: 'Midnight Black', colorCode: '#111827', sortOrder: 1, status: 'active' },
-  { _id: 'val-2', specificationId: 'spec-color', specificationName: 'Color', value: 'Ocean Blue', colorCode: '#2563EB', sortOrder: 2, status: 'active' },
-  { _id: 'val-3', specificationId: 'spec-color', specificationName: 'Color', value: 'Crimson Red', colorCode: '#DC2626', sortOrder: 3, status: 'active' },
-  { _id: 'val-4', specificationId: 'spec-ram', specificationName: 'RAM', value: '8 GB', colorCode: '', sortOrder: 1, status: 'active' },
-  { _id: 'val-5', specificationId: 'spec-ram', specificationName: 'RAM', value: '16 GB', colorCode: '', sortOrder: 2, status: 'active' },
-  { _id: 'val-6', specificationId: 'spec-storage', specificationName: 'Storage', value: '128 GB', colorCode: '', sortOrder: 1, status: 'active' },
-  { _id: 'val-7', specificationId: 'spec-storage', specificationName: 'Storage', value: '256 GB', colorCode: '', sortOrder: 2, status: 'active' },
-  { _id: 'val-8', specificationId: 'spec-size', specificationName: 'Size', value: 'M', colorCode: '', sortOrder: 1, status: 'active' },
-  { _id: 'val-9', specificationId: 'spec-size', specificationName: 'Size', value: 'L', colorCode: '', sortOrder: 2, status: 'active' },
-  { _id: 'val-10', specificationId: 'spec-material', specificationName: 'Material', value: 'Solid Oak', colorCode: '', sortOrder: 1, status: 'active' },
-];
+import { URLS } from '../../Url';
 
 function TablePaginationActions(props) {
   const theme = useTheme();
@@ -134,6 +110,7 @@ const SpecificationsValues = () => {
   // Data state
   const [specifications, setSpecifications] = useState([]);
   const [specValues, setSpecValues] = useState([]);
+  const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(true);
 
   // Filters & pagination
@@ -161,36 +138,107 @@ const SpecificationsValues = () => {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
-  const loadStoredData = useCallback(() => {
+  const getAuthToken = useCallback(() => {
+    const token = localStorage.getItem('token');
+    if (!token) {
+      navigate('/auth/login', { replace: true });
+      return null;
+    }
+    return token;
+  }, [navigate]);
+
+  const fetchSpecifications = useCallback(async () => {
+    const token = getAuthToken();
+    if (!token) return;
+
     try {
-      const savedSpecs = localStorage.getItem(STORAGE_KEYS.SPECIFICATIONS);
-      const savedVals = localStorage.getItem(STORAGE_KEYS.VALUES);
+      const response = await axios.post(
+        `${URLS.GetSpecifications}?page=1&limit=1000`,
+        {},
+        {
+          headers: { Authorization: `Bearer ${token}` },
+          timeout: 10000,
+        }
+      );
 
-      if (savedSpecs) {
-        setSpecifications(JSON.parse(savedSpecs));
-      } else {
-        localStorage.setItem(STORAGE_KEYS.SPECIFICATIONS, JSON.stringify(DEFAULT_SPECIFICATIONS));
-        setSpecifications(DEFAULT_SPECIFICATIONS);
-      }
-
-      if (savedVals) {
-        setSpecValues(JSON.parse(savedVals));
-      } else {
-        localStorage.setItem(STORAGE_KEYS.VALUES, JSON.stringify(DEFAULT_VALUES));
-        setSpecValues(DEFAULT_VALUES);
+      if (response.data?.success && Array.isArray(response.data.specification)) {
+        setSpecifications(response.data.specification);
       }
     } catch (err) {
-      console.error('Error loading specification values from storage:', err);
-      setSpecifications(DEFAULT_SPECIFICATIONS);
-      setSpecValues(DEFAULT_VALUES);
+      if (err.response?.status === 401) {
+        localStorage.clear();
+        navigate('/auth/login', { replace: true });
+      } else {
+        console.error('Failed to fetch specifications:', err);
+      }
+    }
+  }, [getAuthToken, navigate]);
+
+  const fetchSpecValues = useCallback(async () => {
+    const token = getAuthToken();
+    if (!token) return;
+
+    setLoading(true);
+    setError('');
+
+    try {
+      const params = new URLSearchParams();
+      if (specFilter !== 'all') {
+        params.append('specificationId', specFilter);
+      }
+      if (searchQuery.trim()) {
+        params.append('searchQuery', searchQuery.trim());
+      }
+      if (statusFilter !== 'all') {
+        params.append('status', statusFilter);
+      }
+      params.append('page', String(page + 1));
+      params.append('limit', String(rowsPerPage > 0 ? rowsPerPage : 1000));
+
+      const url = `${URLS.GetSpecificationValue}?${params.toString()}`;
+      const response = await axios.post(
+        url,
+        {},
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+          timeout: 10000,
+        }
+      );
+
+      if (response.data?.success) {
+        const list = response.data.specificationValue || [];
+        setSpecValues(list);
+        setTotalCount(response.data.total ?? list.length);
+      } else {
+        setError(response.data?.message || 'Failed to fetch specification values');
+      }
+    } catch (err) {
+      if (err.response?.status === 401) {
+        localStorage.clear();
+        navigate('/auth/login', { replace: true });
+      } else {
+        setError(err.response?.data?.message || 'Failed to load specification values');
+      }
+      console.error('Fetch specification values error:', err);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [getAuthToken, specFilter, searchQuery, statusFilter, page, rowsPerPage, navigate]);
 
   useEffect(() => {
-    loadStoredData();
-  }, [loadStoredData]);
+    fetchSpecifications();
+  }, [fetchSpecifications]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      fetchSpecValues();
+    }, 400);
+
+    return () => clearTimeout(timer);
+  }, [fetchSpecValues]);
 
   useEffect(() => {
     const paramSpecId = searchParams.get('specificationId');
@@ -200,26 +248,13 @@ const SpecificationsValues = () => {
     }
   }, [searchParams]);
 
-  const persistValues = (updated) => {
-    setSpecValues(updated);
-    localStorage.setItem(STORAGE_KEYS.VALUES, JSON.stringify(updated));
+  const getSpecId = (specIdField) =>
+    (typeof specIdField === 'object' ? specIdField?._id : specIdField) || '';
+
+  const getSpecById = (specId) => {
+    const id = getSpecId(specId);
+    return specifications.find((s) => s._id === id);
   };
-
-  const getSpecById = (specId) => specifications.find((s) => s._id === specId);
-
-  // Filtered list
-  const filteredValues = specValues
-    .filter((item) => {
-      const spec = getSpecById(item.specificationId);
-      const specName = spec?.name || item.specificationName || '';
-      const matchesSearch =
-        item.value.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        specName.toLowerCase().includes(searchQuery.toLowerCase());
-      const matchesSpec = specFilter === 'all' || item.specificationId === specFilter;
-      const matchesStatus = statusFilter === 'all' || item.status === statusFilter;
-      return matchesSearch && matchesSpec && matchesStatus;
-    })
-    .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
 
   const selectedFormSpec = getSpecById(formData.specificationId);
   const showColorField = selectedFormSpec?.inputType === 'color';
@@ -242,7 +277,7 @@ const SpecificationsValues = () => {
     const defaultSpecId = specFilter !== 'all' ? specFilter : '';
     const nextOrder =
       defaultSpecId
-        ? specValues.filter((v) => v.specificationId === defaultSpecId).length + 1
+        ? specValues.filter((v) => getSpecId(v.specificationId) === defaultSpecId).length + 1
         : 1;
     setFormData({
       ...emptyFormState,
@@ -257,7 +292,7 @@ const SpecificationsValues = () => {
     setIsEditMode(true);
     setEditingId(item._id);
     setFormData({
-      specificationId: item.specificationId || '',
+      specificationId: getSpecId(item.specificationId),
       value: item.value || '',
       colorCode: item.colorCode || '',
       sortOrder: item.sortOrder ?? 1,
@@ -295,8 +330,8 @@ const SpecificationsValues = () => {
       const duplicate = specValues.some(
         (v) =>
           v._id !== editingId &&
-          v.specificationId === formData.specificationId &&
-          v.value.trim().toLowerCase() === formData.value.trim().toLowerCase()
+          getSpecId(v.specificationId) === formData.specificationId &&
+          v.value?.trim().toLowerCase() === formData.value.trim().toLowerCase()
       );
       if (duplicate) {
         errors.value = 'This value already exists for the selected specification';
@@ -306,8 +341,11 @@ const SpecificationsValues = () => {
     return Object.keys(errors).length === 0;
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!validateForm()) return;
+
+    const token = getAuthToken();
+    if (!token) return;
 
     setSubmitting(true);
     setError('');
@@ -329,56 +367,48 @@ const SpecificationsValues = () => {
             }
           : item
       );
-      persistValues(updated);
+      setSpecValues(updated);
       setSuccess('Specification value updated successfully');
-    } else {
-      // Support comma-separated quick entry for multiple values when adding
-      const entries = formData.value
-        .split(',')
-        .map((v) => v.trim())
-        .filter(Boolean);
-
-      const existingLower = new Set(
-        specValues
-          .filter((v) => v.specificationId === formData.specificationId)
-          .map((v) => v.value.toLowerCase())
-      );
-
-      const newItems = [];
-      let order = Number(formData.sortOrder) || 1;
-
-      entries.forEach((entry, idx) => {
-        if (!existingLower.has(entry.toLowerCase())) {
-          existingLower.add(entry.toLowerCase());
-          newItems.push({
-            _id: `val-${Date.now()}-${idx}`,
-            specificationId: formData.specificationId,
-            specificationName: parentName,
-            value: entry,
-            colorCode: entries.length === 1 && showColorField ? formData.colorCode.trim() : '',
-            sortOrder: order++,
-            status: formData.status,
-          });
-        }
-      });
-
-      if (newItems.length === 0) {
-        setValidationErrors({ value: 'All entered value(s) already exist for this specification' });
-        setSubmitting(false);
-        return;
-      }
-
-      persistValues([...newItems, ...specValues]);
-      setSuccess(
-        newItems.length > 1
-          ? `${newItems.length} specification values added successfully`
-          : 'Specification value added successfully'
-      );
+      setSubmitting(false);
+      handleCloseDialog();
+      setTimeout(() => setSuccess(''), 4000);
+      return;
     }
 
-    setSubmitting(false);
-    handleCloseDialog();
-    setTimeout(() => setSuccess(''), 4000);
+    try {
+      const payload = {
+        specificationId: formData.specificationId,
+        values: formData.value.trim(),
+        status: formData.status,
+      };
+
+      const response = await axios.post(URLS.AddSpecidicationValue, payload, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        timeout: 10000,
+      });
+
+      if (response.data?.success) {
+        setSuccess(response.data.message || 'Specification value added successfully');
+        handleCloseDialog();
+        await fetchSpecValues();
+        setTimeout(() => setSuccess(''), 4000);
+      } else {
+        setError(response.data?.message || 'Failed to add specification value');
+      }
+    } catch (err) {
+      if (err.response?.status === 401) {
+        localStorage.clear();
+        navigate('/auth/login', { replace: true });
+      } else {
+        setError(err.response?.data?.message || 'Failed to add specification value');
+      }
+      console.error('Add specification value error:', err);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleOpenViewDialog = (item) => {
@@ -394,19 +424,13 @@ const SpecificationsValues = () => {
   const handleDelete = () => {
     if (!valueToDelete) return;
     const updated = specValues.filter((v) => v._id !== valueToDelete._id);
-    persistValues(updated);
+    setSpecValues(updated);
+    setTotalCount((prev) => Math.max(0, prev - 1));
     setSuccess(`Value "${valueToDelete.value}" deleted successfully`);
     setOpenDeleteDialog(false);
     setValueToDelete(null);
     setTimeout(() => setSuccess(''), 4000);
   };
-
-  // Pagination
-  const emptyRows = page > 0 ? Math.max(0, (1 + page) * rowsPerPage - filteredValues.length) : 0;
-  const paginatedValues =
-    rowsPerPage > 0
-      ? filteredValues.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-      : filteredValues;
 
   const activeFilterSpec = specFilter !== 'all' ? getSpecById(specFilter) : null;
 
@@ -589,61 +613,64 @@ const SpecificationsValues = () => {
                 </TableRow>
               </TableHead>
               <TableBody>
-                {paginatedValues.length === 0 ? (
+                {specValues.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={7} align="center" sx={{ py: 6 }}>
+                    <TableCell colSpan={6} align="center" sx={{ py: 6 }}>
                       <Typography variant="body1" color="text.secondary">
                         No specification values found. Click &quot;Add Value&quot; to create one.
                       </Typography>
                     </TableCell>
                   </TableRow>
                 ) : (
-                  paginatedValues.map((item, index) => {
-                    const parentSpec = getSpecById(item.specificationId);
+                  specValues.map((item, index) => {
+                    const specId = getSpecId(item.specificationId);
+                    const parentSpec = getSpecById(specId);
+                    const specName =
+                      parentSpec?.name ||
+                      item.specificationName ||
+                      (typeof item.specificationId === 'object' ? item.specificationId?.name : '') ||
+                      '—';
+                    const categoryName =
+                      parentSpec?.categoryName ||
+                      item.categoryName ||
+                      (typeof item.specificationId === 'object'
+                        ? item.specificationId?.categoryId?.name
+                        : '') ||
+                      '—';
+                    const subCategoryName =
+                      parentSpec?.subCategoryName ||
+                      item.subCategoryName ||
+                      (typeof item.specificationId === 'object'
+                        ? item.specificationId?.subCategoryId?.name
+                        : '') ||
+                      '';
                     return (
                       <TableRow key={item._id} hover>
-                        <TableCell>{page * rowsPerPage + index + 1}</TableCell>
+                        <TableCell>{page * (rowsPerPage > 0 ? rowsPerPage : 0) + index + 1}</TableCell>
                         <TableCell>
                           <Stack direction="row" spacing={1.25} alignItems="center">
-                            {/* {item.colorCode && (
-                              <Box
-                                sx={{
-                                  width: 20,
-                                  height: 20,
-                                  borderRadius: '50%',
-                                  bgcolor: item.colorCode,
-                                  border: '1px solid rgba(0,0,0,0.2)',
-                                  flexShrink: 0,
-                                }}
-                              />
-                            )} */}
                             <Box>
                               <Typography variant="subtitle2" fontWeight={600}>
                                 {item.value}
                               </Typography>
-                              {/* {item.colorCode && (
-                                <Typography variant="caption" color="text.secondary">
-                                  {item.colorCode}
-                                </Typography>
-                              )} */}
                             </Box>
                           </Stack>
                         </TableCell>
                         <TableCell>
                           <Chip
-                            label={parentSpec?.name || item.specificationName || '—'}
+                            label={specName}
                             size="small"
                             color="primary"
                             variant="outlined"
-                            onClick={() => handleSpecFilterChange(item.specificationId)}
-                            sx={{ cursor: 'pointer', fontWeight: 500 }}
+                            onClick={() => specId && handleSpecFilterChange(specId)}
+                            sx={{ cursor: specId ? 'pointer' : 'default', fontWeight: 500 }}
                           />
                         </TableCell>
                         <TableCell>
-                          <Typography variant="body2">{parentSpec?.categoryName || '—'}</Typography>
-                          {parentSpec?.subCategoryName && (
+                          <Typography variant="body2">{categoryName}</Typography>
+                          {subCategoryName && (
                             <Typography variant="caption" color="text.secondary">
-                              {parentSpec.subCategoryName}
+                              {subCategoryName}
                             </Typography>
                           )}
                         </TableCell>
@@ -669,7 +696,7 @@ const SpecificationsValues = () => {
                                 <IconEye size={18} />
                               </StyledIconButton>
                             </Tooltip>
-                            <Tooltip title="Edit Value" arrow>
+                            {/* <Tooltip title="Edit Value" arrow>
                               <StyledIconButton
                                 size="small"
                                 color="primary"
@@ -686,25 +713,20 @@ const SpecificationsValues = () => {
                               >
                                 <IconTrash size={18} />
                               </StyledIconButton>
-                            </Tooltip>
+                            </Tooltip> */}
                           </Stack>
                         </TableCell>
                       </TableRow>
                     );
                   })
                 )}
-                {emptyRows > 0 && (
-                  <TableRow style={{ height: 53 * emptyRows }}>
-                    <TableCell colSpan={7} />
-                  </TableRow>
-                )}
               </TableBody>
               <TableFooter>
                 <TableRow>
                   <TablePagination
                     rowsPerPageOptions={[5, 10, 25, { label: 'All', value: -1 }]}
-                    colSpan={7}
-                    count={filteredValues.length}
+                    colSpan={6}
+                    count={totalCount}
                     rowsPerPage={rowsPerPage}
                     page={page}
                     SelectProps={{ native: true }}
@@ -749,11 +771,14 @@ const SpecificationsValues = () => {
                     <MenuItem value="">
                       <em>Select Specification</em>
                     </MenuItem>
-                    {specifications.map((spec) => (
-                      <MenuItem key={spec._id} value={spec._id}>
-                        {spec.name} {spec.categoryName ? `(${spec.categoryName})` : ''}
-                      </MenuItem>
-                    ))}
+                    {specifications.map((spec) => {
+                      const catName = spec.categoryName || spec.categoryId?.name || '';
+                      return (
+                        <MenuItem key={spec._id} value={spec._id}>
+                          {spec.name} {catName ? `(${catName})` : ''}
+                        </MenuItem>
+                      );
+                    })}
                   </Select>
                   {validationErrors.specificationId && (
                     <FormHelperText>{validationErrors.specificationId}</FormHelperText>
@@ -886,7 +911,10 @@ const SpecificationsValues = () => {
                 <Grid item xs={6}>
                   <Typography variant="caption" color="text.secondary">Specification</Typography>
                   <Typography variant="body1">
-                    {getSpecById(viewValue.specificationId)?.name || viewValue.specificationName || '—'}
+                    {getSpecById(viewValue.specificationId)?.name ||
+                      viewValue.specificationName ||
+                      (typeof viewValue.specificationId === 'object' ? viewValue.specificationId?.name : '') ||
+                      '—'}
                   </Typography>
                 </Grid>
                 {/* <Grid item xs={6}>

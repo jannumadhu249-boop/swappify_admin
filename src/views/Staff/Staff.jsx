@@ -60,7 +60,7 @@ import StyledIconButton from 'src/components/shared/StyledIconButton';
 
 // components
 import PageContainer from 'src/components/container/PageContainer';
-import { URLS } from '../../Url';
+import { URLS, getMediaUrl } from '../../Url';
 
 /**
  * Custom Pagination Actions Component
@@ -366,7 +366,7 @@ const Staff = () => {
 
         // Set image preview if exists
         if (staffData.image) {
-          setImagePreview(`${URLS.BASE_URL}/${staffData.image}`);
+          setImagePreview(getMediaUrl(staffData.image) || null);
         }
 
         setValidationErrors({});
@@ -927,7 +927,7 @@ const Staff = () => {
                       </TableCell>
                       <TableCell>
                         <Avatar
-                          src={member.image ? `${URLS.BASE_URL}/${member.image}` : null}
+                          src={member.image ? getMediaUrl(member.image) : null}
                           alt={member.name}
                           sx={{ width: 40, height: 40 }}
                         >
@@ -1289,7 +1289,7 @@ const Staff = () => {
               <Box>
                 <Box sx={{ textAlign: 'center', mb: 3 }}>
                   <Avatar
-                    src={viewStaff.image ? `${URLS.BASE_URL}/${viewStaff.image}` : null}
+                    src={viewStaff.image ? getMediaUrl(viewStaff.image) : null}
                     sx={{
                       width: 100,
                       height: 100,

@@ -59,7 +59,7 @@ import axios from 'axios';
 
 // components
 import PageContainer from 'src/components/container/PageContainer';
-import { URLS, imageUrl } from '../../Url';
+import { URLS, getMediaUrl } from '../../Url';
 
 /**
  * Custom Pagination Actions Component
@@ -307,7 +307,7 @@ const Categories = () => {
 
     // Set image preview if exists
     if (category.image) {
-      setImagePreview(`${imageUrl}${category.image}`);
+      setImagePreview(getMediaUrl(category.image) || null);
     } else {
       setImagePreview(null);
     }
@@ -486,8 +486,8 @@ const Categories = () => {
       formData.append('pictureUrl', (currentCategory.pictureUrl || '').trim());
       formData.append('status', currentCategory.status || 'active');
 
-      // Add image if selected
-      if (currentCategory.image) {
+      // Add image file if selected (File object, not string)
+      if (currentCategory.image && currentCategory.image instanceof File) {
         formData.append('image', currentCategory.image);
       }
 
@@ -824,7 +824,7 @@ const Categories = () => {
                       </TableCell>
                       <TableCell>
                         <Avatar
-                          src={category.image ? `${imageUrl}${category.image}` : null}
+                          src={category.image ? getMediaUrl(category.image) : null}
                           alt={category.name}
                           variant="rounded"
                           sx={{ width: 50, height: 50 }}
@@ -1105,7 +1105,7 @@ const Categories = () => {
               <Box>
                 <Box sx={{ textAlign: 'center', mb: 3 }}>
                   <Avatar
-                    src={viewCategory.image ? `${URLS.BASE_URL}/${viewCategory.image}` : null}
+                    src={viewCategory.image ? getMediaUrl(viewCategory.image) : null}
                     variant="rounded"
                     sx={{
                       width: 120,

@@ -59,7 +59,7 @@ import axios from 'axios';
 
 // components
 import PageContainer from 'src/components/container/PageContainer';
-import { URLS, imageUrl } from '../../Url';
+import { URLS, getMediaUrl } from '../../Url';
 
 /**
  * Custom Pagination Actions Component
@@ -329,7 +329,7 @@ const SubCategories = () => {
 
     // Set image preview if exists
     if (subCategory.image) {
-      setImagePreview(`${imageUrl}${subCategory.image}`);
+      setImagePreview(getMediaUrl(subCategory.image) || null);
     } else {
       setImagePreview(null);
     }
@@ -828,7 +828,7 @@ const SubCategories = () => {
                       </TableCell>
                       <TableCell>
                         <Avatar
-                          src={subCategory.image ? `${imageUrl}${subCategory.image}` : null}
+                          src={subCategory.image ? getMediaUrl(subCategory.image) : null}
                           alt={subCategory.name}
                           variant="rounded"
                           sx={{ width: 50, height: 50 }}
@@ -1118,7 +1118,7 @@ const SubCategories = () => {
               <Box>
                 <Box sx={{ textAlign: 'center', mb: 3 }}>
                   <Avatar
-                    src={viewSubCategory.image ? `${imageUrl}${viewSubCategory.image}` : null}
+                    src={viewSubCategory.image ? getMediaUrl(viewSubCategory.image) : null}
                     variant="rounded"
                     sx={{
                       width: 120,

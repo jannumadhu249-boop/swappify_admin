@@ -51,7 +51,7 @@ import {
 import { IconEye, IconCheck, IconBan, IconTrash } from '@tabler/icons-react';
 import { useTheme } from '@mui/material/styles';
 import axios from 'axios';
-import { URLS, imageUrl } from '../../Url';
+import { URLS, getMediaUrl } from '../../Url';
 import StyledIconButton from 'src/components/shared/StyledIconButton';
 
 // components
@@ -133,6 +133,10 @@ const AllProducts = () => {
     // View details dialog state
     const [openViewDialog, setOpenViewDialog] = useState(false);
     const [viewProduct, setViewProduct] = useState(null);
+
+    // Video player dialog state
+    const [openVideoDialog, setOpenVideoDialog] = useState(false);
+    const [videoProduct, setVideoProduct] = useState(null);
 
     // Delete confirmation dialog state
     const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
@@ -447,7 +451,7 @@ const AllProducts = () => {
                                                 {product.image && product.image.slice(0, 3).map((img, idx) => (
                                                     <Avatar
                                                         key={idx}
-                                                        src={`${imageUrl}${img}`}
+                                                        src={getMediaUrl(img)}
                                                         alt={`${product.name} ${idx + 1}`}
                                                         variant="rounded"
                                                         sx={{ width: 40, height: 40 }}
@@ -496,8 +500,18 @@ const AllProducts = () => {
                                         </TableCell>
                                         <TableCell>
                                             {product.video && (
-                                                <Tooltip title="Has Video" arrow>
-                                                    <VideoIcon color="primary" />
+                                                <Tooltip title="Play Video" arrow>
+                                                    <StyledIconButton
+                                                        size="small"
+                                                        color="primary"
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            setVideoProduct(product);
+                                                            setOpenVideoDialog(true);
+                                                        }}
+                                                    >
+                                                        <VideoIcon />
+                                                    </StyledIconButton>
                                                 </Tooltip>
                                             )}
                                         </TableCell>
@@ -613,7 +627,7 @@ const AllProducts = () => {
                                         {viewProduct.image && viewProduct.image.map((img, idx) => (
                                             <Avatar
                                                 key={idx}
-                                                src={`${imageUrl}${img}`}
+                                                src={getMediaUrl(img)}
                                                 alt={`${viewProduct.name} ${idx + 1}`}
                                                 variant="rounded"
                                                 sx={{ width: 100, height: 100, flexShrink: 0 }}
@@ -710,11 +724,17 @@ const AllProducts = () => {
                                         <Typography variant="subtitle2" color="text.secondary" gutterBottom>
                                             Video
                                         </Typography>
-                                        <Chip
-                                            icon={<VideoIcon />}
-                                            label="Video Available"
-                                            color="primary"
-                                            variant="outlined"
+                                        <Box
+                                            component="video"
+                                            controls
+                                            preload="metadata"
+                                            src={getMediaUrl(viewProduct.video)}
+                                            sx={{
+                                                width: '100%',
+                                                maxHeight: 320,
+                                                borderRadius: 1.5,
+                                                bgcolor: 'black',
+                                            }}
                                         />
                                     </Grid>
                                 )}
@@ -862,6 +882,59 @@ const AllProducts = () => {
                             Confirm Reject
                         </Button>
                     </DialogActions>
+                </Dialog>
+
+                {/* Video Player Dialog */}
+                <Dialog
+                    open={openVideoDialog}
+                    onClose={() => {
+                        setOpenVideoDialog(false);
+                        setVideoProduct(null);
+                    }}
+                    maxWidth="md"
+                    fullWidth
+                    PaperProps={{
+                        sx: { borderRadius: 2 }
+                    }}
+                >
+                    <DialogTitle sx={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        borderBottom: '1px solid',
+                        borderColor: 'divider',
+                        pb: 2
+                    }}>
+                        <Typography variant="h5" fontWeight={600}>
+                            {videoProduct?.name ? `${videoProduct.name} - Video` : 'Product Video'}
+                        </Typography>
+                        <IconButton
+                            onClick={() => {
+                                setOpenVideoDialog(false);
+                                setVideoProduct(null);
+                            }}
+                            size="small"
+                            sx={{ color: 'grey.500' }}
+                        >
+                            <CloseIcon />
+                        </IconButton>
+                    </DialogTitle>
+                    <DialogContent sx={{ pt: 3 }}>
+                        {videoProduct?.video && (
+                            <Box
+                                component="video"
+                                controls
+                                autoPlay
+                                src={getMediaUrl(videoProduct.video)}
+                                sx={{
+                                    width: '100%',
+                                    maxHeight: '70vh',
+                                    borderRadius: 1.5,
+                                    bgcolor: 'black',
+                                }}
+                            />
+                        )}
+                    </DialogContent>
                 </Dialog>
             </Box>
         </PageContainer >

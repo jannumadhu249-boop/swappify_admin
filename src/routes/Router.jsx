@@ -43,6 +43,11 @@ import SellerWiseOrderReports from '../views/Reports/SellerWiseOrderReports';
 import Tickets from '../views/Tickets/Tickets';
 import TicketChat from '../views/Tickets/TicketChat';
 import ContactUs from '../views/ContactUs/ContactUs';
+import { element, exact } from 'prop-types';
+import ProductReport from 'src/views/Reports/ProductReport';
+import CustomerReport from 'src/views/Reports/CustomerReport';
+import ReportAdReport from 'src/views/Reports/ReportAdReport';
+import ReportAdListReport from 'src/views/Reports/ReportAdListReport';
 
 /* ***Layouts**** */
 const FullLayout = Loadable(lazy(() => import('../layouts/full/FullLayout')));
@@ -104,6 +109,10 @@ const Router = [
       { path: '/reports/payment-reports', exact: true, element: <PaymentReports /> },
       { path: '/reports/buyer-wise-reports', exact: true, element: <BuyerWiseOrderReports /> },
       { path: '/reports/seller-wise-reports', exact: true, element: <SellerWiseOrderReports /> },
+      { path: '/reports/product-reports', exact: true, element: <ProductReport /> },
+      { path: '/reports/customer-reports', exact: true, element: <CustomerReport /> },
+      { path: '/reports/report-ad', exact: true, element: <ReportAdReport /> },
+      { path: '/reports/report-ad-list', exact: true, element: <ReportAdListReport /> },
       { path: '/tickets', exact: true, element: <Tickets /> },
       { path: '/tickets/:ticketId', exact: true, element: <TicketChat /> },
       { path: '/contact-us', exact: true, element: <ContactUs /> },
