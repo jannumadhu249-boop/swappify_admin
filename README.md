@@ -1,4 +1,4 @@
-# 📚 Master Project Bible: Classifieds Admin Panel
+# 📚 Master Project Bible: Swappify Admin Panel
 
 > **Deep-Dive Codebase & Design Audit**  
 > Generated: February 7, 2026  
@@ -180,7 +180,7 @@ The app supports **6 theme color schemes**:
 
 > [!CAUTION]
 > **CRITICAL FINDING: Theme Not Activated**
-> The "Royal Purple" theme exists (`PURPLE_THEME` in [LightThemeColors.jsx](file:///c:/moironix/Classifieds/modernize_classifieds/src/theme/LightThemeColors.jsx)) but is **NOT** the active default.
+> The "Royal Purple" theme exists (`PURPLE_THEME` in [LightThemeColors.jsx](file:///c:/moironix/Swappify/modernize_swappify/src/theme/LightThemeColors.jsx)) but is **NOT** the active default.
 > The app uses `BLUE_THEME` (#5D87FF) as the default throughout.
 
 **Upgrade Status:**
@@ -318,7 +318,7 @@ The app supports **6 theme color schemes**:
 
 ### 4.1 API Client Configuration
 
-**Location:** [src/Url.jsx](file:///c:/moironix/Classifieds/modernize_classifieds/src/Url.jsx) (107 lines)
+**Location:** [src/Url.jsx](file:///c:/moironix/Swappify/modernize_swappify/src/Url.jsx) (107 lines)
 
 ```javascript
 const Url = "http://15.206.165.189:3000/"
@@ -394,8 +394,8 @@ export const imageUrl = "http://15.206.165.189:3000/"
 
 | Pattern | Implementation | Status |
 |---------|----------------|--------|
-| **NaN Prices** | [safeVal()](file:///c:/moironix/Classifieds/modernize_classifieds/src/views/Orders/OrderDetails.jsx#117-126) helper strips commas, parses float, returns 0 if NaN | ✅ Implemented |
-| **Missing Images** | [getImageUrl()](file:///c:/moironix/Classifieds/modernize_classifieds/src/views/Orders/OrderDetails.jsx#156-165) / [getAvatarUrl()](file:///c:/moironix/Classifieds/modernize_classifieds/src/views/Users/UserDetails.jsx#162-171) fallback with initials | ✅ Implemented |
+| **NaN Prices** | [safeVal()](file:///c:/moironix/Swappify/modernize_swappify/src/views/Orders/OrderDetails.jsx#117-126) helper strips commas, parses float, returns 0 if NaN | ✅ Implemented |
+| **Missing Images** | [getImageUrl()](file:///c:/moironix/Swappify/modernize_swappify/src/views/Orders/OrderDetails.jsx#156-165) / [getAvatarUrl()](file:///c:/moironix/Swappify/modernize_swappify/src/views/Users/UserDetails.jsx#162-171) fallback with initials | ✅ Implemented |
 | **Null Values** | Conditional rendering with `|| 'N/A'` fallbacks | ✅ Consistent |
 | **API Errors** | Alert component with error.response.data.message | ✅ Implemented |
 | **401 Unauthorized** | Clear localStorage, redirect to login | ✅ Consistent |
