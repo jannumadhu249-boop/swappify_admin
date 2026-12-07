@@ -175,8 +175,8 @@ const UserDetails = () => {
         if (userType === 'seller') {
             return [
                 ...baseTabs,
-                { id: 'products', label: `My Products (${userStats?.totalProducts || 0})`, icon: <InventoryIcon /> },
-                { id: 'sales', label: `My Sales (${userStats?.totalSales || 0})`, icon: <StoreIcon /> },
+                // { id: 'products', label: `My Products (${userStats?.totalProducts || 0})`, icon: <InventoryIcon /> },
+                // { id: 'sales', label: `My Sales (${userStats?.totalSales || 0})`, icon: <StoreIcon /> },
             //     { id: 'orders', label: `My Orders (${userStats?.totalOrders || 0})`, icon: <OrderIcon /> },
            //      { id: 'payments', label: `My Payments (${userStats?.totalPayments || 0})`, icon: <PaymentsIcon /> },
             ];
@@ -918,7 +918,7 @@ const UserDetails = () => {
                 </Grid>
 
                 {/* User Stats */}
-                <Grid item xs={12}>
+                {/* <Grid item xs={12}>
                     <Grid container spacing={3}>
                         {[
                             {
@@ -994,7 +994,7 @@ const UserDetails = () => {
                             )
                         ))}
                     </Grid>
-                </Grid>
+                </Grid> */}
 
                 {/* Tabs Section */}
                 <Grid item xs={12}>

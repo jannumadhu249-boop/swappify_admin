@@ -19,6 +19,9 @@ import {
   Stack,
   Breadcrumbs,
   Link,
+  Chip,
+  Tooltip,
+  Avatar,
 } from '@mui/material';
 import {
   Home as HomeIcon,
@@ -26,12 +29,16 @@ import {
   Save as SaveIcon,
   ArrowBack as ArrowBackIcon,
   Security as SecurityIcon,
+  Edit as EditIcon,
+  Visibility as VisibilityIcon,
+  CheckCircleOutline as CheckCircleOutlineIcon,
 } from '@mui/icons-material';
 import axios from 'axios';
 
 // components
 import PageContainer from 'src/components/container/PageContainer';
 import { URLS } from '../../Url';
+import { hasPermission } from 'src/utils/permissions';
 
 /**
  * Permissions Management Component
@@ -81,7 +88,8 @@ const Permissions = () => {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
-  const [isEditMode, setIsEditMode] = useState(mode === 'edit');
+  const canEditRoles = hasPermission('Roles', 'edit');
+  const [isEditMode, setIsEditMode] = useState(mode === 'edit' && canEditRoles);
 
   /**
    * Get authentication token
@@ -378,7 +386,7 @@ const Permissions = () => {
     <PageContainer title="Permissions" description="Manage role permissions">
       <Box sx={{ bgcolor: 'grey.50', minHeight: '100vh', py: 3 }}>
         {/* Breadcrumb */}
-        <Box sx={{ mb: 3 }}>
+        <Box sx={{ mb: 2.5, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
           <Breadcrumbs
             separator={<NavigateNextIcon fontSize="small" />}
             aria-label="breadcrumb"
@@ -423,49 +431,86 @@ const Permissions = () => {
               Permissions
             </Typography>
           </Breadcrumbs>
+
+          <Button
+            size="small"
+            variant="outlined"
+            startIcon={<ArrowBackIcon />}
+            onClick={handleCancel}
+          >
+            Back to Roles
+          </Button>
         </Box>
 
         {/* Header Card */}
         <Card
           elevation={0}
           sx={{
-            borderRadius: 2,
+            borderRadius: 2.5,
             border: '1px solid',
             borderColor: 'divider',
-            mb: 2
+            mb: 2.5,
+            bgcolor: 'background.paper',
           }}
         >
-          <CardContent sx={{ p: 0.1, '&:last-child': { pb: 0.5 } }}>
+          <CardContent sx={{ p: 2.5, '&:last-child': { pb: 2.5 } }}>
             <Box display="flex" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={2}>
               <Stack direction="row" alignItems="center" spacing={2}>
-                <SecurityIcon color="primary" sx={{ fontSize: 32 }} />
+                <Avatar
+                  sx={{
+                    width: 48,
+                    height: 48,
+                    bgcolor: 'primary.light',
+                    color: 'primary.main',
+                    borderRadius: 2,
+                  }}
+                >
+                  <SecurityIcon fontSize="medium" />
+                </Avatar>
                 <Box>
-                  <Typography variant="h4" fontWeight={600}>
-                    Role: {roleName}
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    {isEditMode ? 'Edit permissions for this role' : 'View permissions for this role'}
+                  <Stack direction="row" alignItems="center" spacing={1.25} flexWrap="wrap">
+                    <Typography variant="h4" fontWeight={700}>
+                      {roleName}
+                    </Typography>
+                    <Chip
+                      icon={isEditMode ? <EditIcon fontSize="small" /> : <VisibilityIcon fontSize="small" />}
+                      label={isEditMode ? 'Edit Mode' : 'View Only'}
+                      color={isEditMode ? 'primary' : 'default'}
+                      size="small"
+                      variant={isEditMode ? 'filled' : 'outlined'}
+                      sx={{ fontWeight: 600 }}
+                    />
+                  </Stack>
+                  <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+                    {isEditMode
+                      ? 'Toggle individual actions, entire modules, or full action columns, then save your changes.'
+                      : 'Viewing assigned permissions for this role. Enable edit mode to modify access.'}
                   </Typography>
                 </Box>
               </Stack>
 
-              <Stack direction="row" spacing={2}>
-                {!isEditMode && (
+              <Stack direction="row" spacing={1.5} alignItems="center">
+                {!isEditMode ? (
+                  canEditRoles && (
+                    <Button
+                      variant="contained"
+                      startIcon={<EditIcon />}
+                      onClick={handleEnableEdit}
+                    >
+                      Enable Edit
+                    </Button>
+                  )
+                ) : (
                   <Button
-                    variant="outlined"
-                    startIcon={<SecurityIcon />}
-                    onClick={handleEnableEdit}
+                    variant="contained"
+                    color="primary"
+                    startIcon={saving ? <CircularProgress size={18} color="inherit" /> : <SaveIcon />}
+                    onClick={handleSavePermissions}
+                    disabled={saving || !hasChanges()}
                   >
-                    Enable Edit
+                    {saving ? 'Saving...' : 'Save Permissions'}
                   </Button>
                 )}
-                <Button
-                  variant="outlined"
-                  startIcon={<ArrowBackIcon />}
-                  onClick={handleCancel}
-                >
-                  Back to Roles
-                </Button>
               </Stack>
             </Box>
           </CardContent>
@@ -473,14 +518,21 @@ const Permissions = () => {
 
         {/* Alert Messages */}
         {error && (
-          <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError('')}>
+          <Alert severity="error" sx={{ mb: 2, borderRadius: 2 }} onClose={() => setError('')}>
             {error}
           </Alert>
         )}
 
         {success && (
-          <Alert severity="success" sx={{ mb: 2 }} onClose={() => setSuccess('')}>
+          <Alert severity="success" sx={{ mb: 2, borderRadius: 2 }} onClose={() => setSuccess('')}>
             {success}
+          </Alert>
+        )}
+
+        {/* Info Alert for View Mode */}
+        {!isEditMode && (
+          <Alert severity="info" sx={{ mb: 2, borderRadius: 2 }}>
+            You are viewing permissions in read-only mode. Click &quot;Enable Edit&quot; to make changes.
           </Alert>
         )}
 
@@ -489,43 +541,56 @@ const Permissions = () => {
           component={Paper}
           elevation={0}
           sx={{
-            borderRadius: 2,
+            borderRadius: 2.5,
             border: '1px solid',
             borderColor: 'divider',
-            mb: 2
+            mb: 2.5,
+            overflowX: 'auto',
           }}
         >
-          <Table sx={{ minWidth: 650 }} aria-label="permissions table">
+          <Table sx={{ minWidth: 680 }} aria-label="permissions table">
             <TableHead>
               <TableRow
                 sx={{
                   bgcolor: 'grey.100',
                   '& th': {
-                    fontWeight: 600,
+                    fontWeight: 700,
                     fontSize: '0.813rem',
                     letterSpacing: '0.3px',
-                    py: 1,
+                    py: 1.5,
                     color: 'text.primary',
+                    borderBottom: '1px solid',
                     borderRight: '1px solid',
-                    borderColor: 'divider'
+                    borderColor: 'divider',
+                    '&:last-child': { borderRight: 0 },
                   }
                 }}
               >
-                <TableCell width="200">
-                  Modules
+                <TableCell sx={{ minWidth: 220 }}>
+                  Module
                 </TableCell>
+                {isEditMode && (
+                  <TableCell align="center" width="110">
+                    <Stack direction="column" alignItems="center" spacing={0.25}>
+                      <Typography variant="subtitle2" fontWeight={700}>All</Typography>
+                      <Typography variant="caption" color="text.secondary">Row</Typography>
+                    </Stack>
+                  </TableCell>
+                )}
                 {ACTIONS.map((action) => (
                   <TableCell key={action} align="center" width="120">
                     <Stack direction="column" alignItems="center" spacing={0.5}>
-                      <Typography variant="subtitle2">{action}</Typography>
+                      <Typography variant="subtitle2" fontWeight={700}>{action}</Typography>
                       {isEditMode && (
-                        <Checkbox
-                          size="small"
-                          checked={isAllActionChecked(action)}
-                          indeterminate={isSomeActionChecked(action)}
-                          onChange={() => handleToggleAllAction(action)}
-                          sx={{ p: 0 }}
-                        />
+                        <Tooltip title={`Toggle all ${action}`} arrow>
+                          <Checkbox
+                            size="small"
+                            checked={isAllActionChecked(action)}
+                            indeterminate={isSomeActionChecked(action)}
+                            onChange={() => handleToggleAllAction(action)}
+                            sx={{ p: 0 }}
+                          />
+                        </Tooltip>
                       )}
                     </Stack>
                   </TableCell>
@@ -533,42 +598,80 @@ const Permissions = () => {
               </TableRow>
             </TableHead>
             <TableBody>
-              {MODULES.map((module) => (
-                <TableRow
-                  key={module}
-                  sx={{
-                    '&:nth-of-type(odd)': { bgcolor: 'grey.50' },
-                    '&:hover': {
-                      bgcolor: isEditMode ? 'action.hover' : 'grey.50'
-                    },
-                    '&:last-child td': { borderBottom: 0 }
-                  }}
-                >
-                  <TableCell
+              {MODULES.map((module) => {
+                const enabledCount = ACTIONS.filter((a) => permissions[module]?.[a]).length;
+                return (
+                  <TableRow
+                    key={module}
                     sx={{
-                      borderRight: '1px solid',
-                      borderColor: 'divider'
+                      '&:nth-of-type(odd)': { bgcolor: 'grey.50' },
+                      '&:hover': {
+                        bgcolor: isEditMode ? 'action.hover' : 'grey.100',
+                      },
+                      '&:last-child td': { borderBottom: 0 }
                     }}
                   >
-                    <Stack direction="row" alignItems="center" spacing={1}>
-
-                      <Typography variant="body1" fontWeight={600}>
-                        {module}
-                      </Typography>
-                    </Stack>
-                  </TableCell>
-                  {ACTIONS.map((action) => (
-                    <TableCell key={`${module}-${action}`} align="center">
-                      <Checkbox
-                        checked={permissions[module]?.[action] || false}
-                        onChange={() => handlePermissionToggle(module, action)}
-                        disabled={!isEditMode}
-                        color="success"
-                      />
+                    <TableCell
+                      sx={{
+                        borderRight: '1px solid',
+                        borderColor: 'divider',
+                        py: 1.25,
+                      }}
+                    >
+                      <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1}>
+                        <Typography variant="body1" fontWeight={600}>
+                          {module}
+                        </Typography>
+                        <Chip
+                          size="small"
+                          label={`${enabledCount}/${ACTIONS.length}`}
+                          color={enabledCount === ACTIONS.length ? 'success' : enabledCount > 0 ? 'primary' : 'default'}
+                          variant="outlined"
+                          sx={{ height: 22, fontSize: '0.72rem', fontWeight: 600 }}
+                        />
+                      </Stack>
                     </TableCell>
-                  ))}
-                </TableRow>
-              ))}
+                    {isEditMode && (
+                      <TableCell
+                        align="center"
+                        sx={{
+                          borderRight: '1px solid',
+                          borderColor: 'divider',
+                          py: 1,
+                        }}
+                      >
+                        <Tooltip title={`Toggle all permissions for ${module}`} arrow>
+                          <Checkbox
+                            checked={isAllModuleChecked(module)}
+                            indeterminate={isSomeModuleChecked(module)}
+                            onChange={() => handleToggleAllModule(module)}
+                            color="primary"
+                          />
+                        </Tooltip>
+                      </TableCell>
+                    )}
+                    {ACTIONS.map((action) => (
+                      <TableCell
+                        key={`${module}-${action}`}
+                        align="center"
+                        sx={{
+                          borderRight: '1px solid',
+                          borderColor: 'divider',
+                          '&:last-child': { borderRight: 0 },
+                          py: 1,
+                        }}
+                      >
+                        <Checkbox
+                          checked={permissions[module]?.[action] || false}
+                          onChange={() => handlePermissionToggle(module, action)}
+                          disabled={!isEditMode}
+                          color="success"
+                        />
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                );
+              })}
             </TableBody>
           </Table>
         </TableContainer>
@@ -578,42 +681,43 @@ const Permissions = () => {
           <Card
             elevation={0}
             sx={{
-              borderRadius: 2,
+              borderRadius: 2.5,
               border: '1px solid',
-              borderColor: 'divider'
+              borderColor: 'divider',
+              bgcolor: 'background.paper',
             }}
           >
-            <CardContent sx={{ p: 0.1, '&:last-child': { pb: 0.5 } }}>
-              <Stack
-                direction="row"
-                spacing={2}
-                justifyContent="flex-end"
-              >
-                <Button
-                  variant="outlined"
-                  onClick={handleCancel}
-                  disabled={saving}
-                >
-                  Cancel
-                </Button>
-                <Button
-                  variant="contained"
-                  startIcon={saving ? <CircularProgress size={20} /> : <SaveIcon />}
-                  onClick={handleSavePermissions}
-                  disabled={saving || !hasChanges()}
-                >
-                  {saving ? 'Saving...' : 'Save Permissions'}
-                </Button>
-              </Stack>
+            <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
+              <Box display="flex" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={2}>
+                <Stack direction="row" alignItems="center" spacing={1}>
+                  <CheckCircleOutlineIcon
+                    fontSize="small"
+                    color={hasChanges() ? 'warning' : 'disabled'}
+                  />
+                  <Typography variant="body2" color="text.secondary">
+                    {hasChanges() ? 'You have unsaved permission changes.' : 'No unsaved changes.'}
+                  </Typography>
+                </Stack>
+                <Stack direction="row" spacing={1.5}>
+                  <Button
+                    variant="outlined"
+                    onClick={handleCancel}
+                    disabled={saving}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    variant="contained"
+                    startIcon={saving ? <CircularProgress size={18} color="inherit" /> : <SaveIcon />}
+                    onClick={handleSavePermissions}
+                    disabled={saving || !hasChanges()}
+                  >
+                    {saving ? 'Saving...' : 'Save Permissions'}
+                  </Button>
+                </Stack>
+              </Box>
             </CardContent>
           </Card>
-        )}
-
-        {/* Info Alert for View Mode */}
-        {!isEditMode && (
-          <Alert severity="info" sx={{ mt: 2 }}>
-            You are viewing permissions in read-only mode. Click "Enable Edit" to make changes.
-          </Alert>
         )}
       </Box>
     </PageContainer>

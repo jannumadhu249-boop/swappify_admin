@@ -52,7 +52,7 @@ const Modern = () => {
   const softSurface = isDark ? alpha('#FFFFFF', 0.05) : '#F8FAFC';
 
   // Filters & State
-  const [period, setPeriod] = useState('week');
+  const [period, setPeriod] = useState('day');
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
   const [customFilterActive, setCustomFilterActive] = useState(false);

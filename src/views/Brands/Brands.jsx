@@ -58,6 +58,7 @@ import axios from 'axios';
 // components
 import PageContainer from 'src/components/container/PageContainer';
 import { URLS, getMediaUrl } from '../../Url';
+import { hasPermission } from 'src/utils/permissions';
 
 /**
  * Custom Pagination Actions Component
@@ -661,14 +662,16 @@ const Brands = () => {
                   </Select>
                 </FormControl>
 
-                <Button
-                  variant="contained"
-                  startIcon={<AddIcon />}
-                  onClick={handleOpenAddDialog}
-                  sx={{ whiteSpace: 'nowrap' }}
-                >
-                  Add Brand
-                </Button>
+                {hasPermission('Brands', 'add') && (
+                  <Button
+                    variant="contained"
+                    startIcon={<AddIcon />}
+                    onClick={handleOpenAddDialog}
+                    sx={{ whiteSpace: 'nowrap' }}
+                  >
+                    Add Brand
+                  </Button>
+                )}
               </Stack>
             </Box>
           </CardContent>
@@ -807,30 +810,34 @@ const Brands = () => {
                               <VisibilityIcon fontSize="small" />
                             </IconButton>
                           </Tooltip>
-                          <Tooltip title="Edit Brand" arrow>
-                            <IconButton
-                              size="small"
-                              color="primary"
-                              onClick={() => handleOpenEditDialog(brand)}
-                              sx={{
-                                '&:hover': { bgcolor: 'primary.lighter' }
-                              }}
-                            >
-                              <EditIcon fontSize="small" />
-                            </IconButton>
-                          </Tooltip>
-                          <Tooltip title="Delete Brand" arrow>
-                            <IconButton
-                              size="small"
-                              color="error"
-                              onClick={() => handleOpenDeleteDialog(brand)}
-                              sx={{
-                                '&:hover': { bgcolor: 'error.lighter' }
-                              }}
-                            >
-                              <DeleteIcon fontSize="small" />
-                            </IconButton>
-                          </Tooltip>
+                          {hasPermission('Brands', 'edit') && (
+                            <Tooltip title="Edit Brand" arrow>
+                              <IconButton
+                                size="small"
+                                color="primary"
+                                onClick={() => handleOpenEditDialog(brand)}
+                                sx={{
+                                  '&:hover': { bgcolor: 'primary.lighter' }
+                                }}
+                              >
+                                <EditIcon fontSize="small" />
+                              </IconButton>
+                            </Tooltip>
+                          )}
+                          {hasPermission('Brands', 'delete') && (
+                            <Tooltip title="Delete Brand" arrow>
+                              <IconButton
+                                size="small"
+                                color="error"
+                                onClick={() => handleOpenDeleteDialog(brand)}
+                                sx={{
+                                  '&:hover': { bgcolor: 'error.lighter' }
+                                }}
+                              >
+                                <DeleteIcon fontSize="small" />
+                              </IconButton>
+                            </Tooltip>
+                          )}
                         </Stack>
                       </TableCell>
                     </TableRow>

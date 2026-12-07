@@ -60,6 +60,7 @@ import axios from 'axios';
 // components
 import PageContainer from 'src/components/container/PageContainer';
 import { URLS, getMediaUrl } from '../../Url';
+import { hasPermission } from 'src/utils/permissions';
 
 /**
  * Custom Pagination Actions Component
@@ -725,14 +726,16 @@ const Categories = () => {
                   </Select>
                 </FormControl>
 
-                <Button
-                  variant="contained"
-                  startIcon={<AddIcon />}
-                  onClick={handleOpenAddDialog}
-                  sx={{ whiteSpace: 'nowrap', borderRadius: 2, px: 2.25, py: 0.9, fontWeight: 600 }}
-                >
-                  Add Category
-                </Button>
+                {hasPermission('Categories', 'add') && (
+                  <Button
+                    variant="contained"
+                    startIcon={<AddIcon />}
+                    onClick={handleOpenAddDialog}
+                    sx={{ whiteSpace: 'nowrap', borderRadius: 2, px: 2.25, py: 0.9, fontWeight: 600 }}
+                  >
+                    Add Category
+                  </Button>
+                )}
               </Stack>
             </Box>
           </CardContent>
@@ -863,30 +866,34 @@ const Categories = () => {
                               <VisibilityIcon fontSize="small" />
                             </IconButton>
                           </Tooltip>
-                          <Tooltip title="Edit Category" arrow>
-                            <IconButton
-                              size="small"
-                              color="primary"
-                              onClick={() => handleOpenEditDialog(category)}
-                              sx={{
-                                '&:hover': { bgcolor: 'primary.lighter' }
-                              }}
-                            >
-                              <EditIcon fontSize="small" />
-                            </IconButton>
-                          </Tooltip>
-                          <Tooltip title="Delete Category" arrow>
-                            <IconButton
-                              size="small"
-                              color="error"
-                              onClick={() => handleOpenDeleteDialog(category)}
-                              sx={{
-                                '&:hover': { bgcolor: 'error.lighter' }
-                              }}
-                            >
-                              <DeleteIcon fontSize="small" />
-                            </IconButton>
-                          </Tooltip>
+                          {hasPermission('Categories', 'edit') && (
+                            <Tooltip title="Edit Category" arrow>
+                              <IconButton
+                                size="small"
+                                color="primary"
+                                onClick={() => handleOpenEditDialog(category)}
+                                sx={{
+                                  '&:hover': { bgcolor: 'primary.lighter' }
+                                }}
+                              >
+                                <EditIcon fontSize="small" />
+                              </IconButton>
+                            </Tooltip>
+                          )}
+                          {hasPermission('Categories', 'delete') && (
+                            <Tooltip title="Delete Category" arrow>
+                              <IconButton
+                                size="small"
+                                color="error"
+                                onClick={() => handleOpenDeleteDialog(category)}
+                                sx={{
+                                  '&:hover': { bgcolor: 'error.lighter' }
+                                }}
+                              >
+                                <DeleteIcon fontSize="small" />
+                              </IconButton>
+                            </Tooltip>
+                          )}
                         </Stack>
                       </TableCell>
                     </TableRow>

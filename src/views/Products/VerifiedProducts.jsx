@@ -653,14 +653,14 @@ const VerifiedProducts = () => {
                                 </Grid>
 
                                 {/* AI Price */}
-                                <Grid item xs={12} md={6}>
+                                {/* <Grid item xs={12} md={6}>
                                     <Typography variant="subtitle2" color="text.secondary" gutterBottom>
                                         AI Suggested Price
                                     </Typography>
                                     <Typography variant="h6" fontWeight={600} color="success.main">
                                         {formatPrice(viewProduct.aiPrice)}
                                     </Typography>
-                                </Grid>
+                                </Grid> */}
 
                                 {/* Seller */}
                                 <Grid item xs={12} md={6}>

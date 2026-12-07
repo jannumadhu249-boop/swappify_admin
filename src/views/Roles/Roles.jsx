@@ -53,6 +53,7 @@ import axios from 'axios';
 // components
 import PageContainer from 'src/components/container/PageContainer';
 import { URLS } from '../../Url';
+import { hasPermission } from 'src/utils/permissions';
 
 /**
  * Custom Pagination Actions Component
@@ -537,17 +538,19 @@ const Roles = () => {
                     ),
                   }}
                 />
-                <Button
-                  variant="contained"
-                  startIcon={<AddIcon />}
-                  onClick={handleOpenAddDialog}
-                  sx={{
-                    whiteSpace: 'nowrap',
-                    width: { xs: '100%', sm: 'auto' }
-                  }}
-                >
-                  Add Role
-                </Button>
+                {hasPermission('Roles', 'add') && (
+                  <Button
+                    variant="contained"
+                    startIcon={<AddIcon />}
+                    onClick={handleOpenAddDialog}
+                    sx={{
+                      whiteSpace: 'nowrap',
+                      width: { xs: '100%', sm: 'auto' }
+                    }}
+                  >
+                    Add Role
+                  </Button>
+                )}
               </Stack>
             </Box>
           </CardContent>
@@ -662,24 +665,28 @@ const Roles = () => {
                               <IconEye size="20" stroke={1.5} />
                             </StyledIconButton>
                           </Tooltip>
-                          <Tooltip title="Edit Permissions" arrow>
-                            <StyledIconButton
-                              size="small"
-                              color="primary"
-                              onClick={() => handleEditPermissions(role)}
-                            >
-                              <IconPencil size="20" stroke={1.5} />
-                            </StyledIconButton>
-                          </Tooltip>
-                          <Tooltip title="Delete Role" arrow>
-                            <StyledIconButton
-                              size="small"
-                              color="error"
-                              onClick={() => handleOpenDeleteDialog(role)}
-                            >
-                              <IconTrash size="20" stroke={1.5} />
-                            </StyledIconButton>
-                          </Tooltip>
+                          {hasPermission('Roles', 'edit') && (
+                            <Tooltip title="Edit Permissions" arrow>
+                              <StyledIconButton
+                                size="small"
+                                color="primary"
+                                onClick={() => handleEditPermissions(role)}
+                              >
+                                <IconPencil size="20" stroke={1.5} />
+                              </StyledIconButton>
+                            </Tooltip>
+                          )}
+                          {hasPermission('Roles', 'delete') && (
+                            <Tooltip title="Delete Role" arrow>
+                              <StyledIconButton
+                                size="small"
+                                color="error"
+                                onClick={() => handleOpenDeleteDialog(role)}
+                              >
+                                <IconTrash size="20" stroke={1.5} />
+                              </StyledIconButton>
+                            </Tooltip>
+                          )}
                         </Stack>
                       </TableCell>
                     </TableRow>

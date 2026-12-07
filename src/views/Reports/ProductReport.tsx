@@ -347,9 +347,9 @@ const ProductReport: React.FC = () => {
                   <TableCell sx={{ fontWeight: 700 }}>Category / Brand</TableCell>
                   <TableCell sx={{ fontWeight: 700 }}>Seller</TableCell>
                   <TableCell align="right" sx={{ fontWeight: 700 }}>Price</TableCell>
-                  <TableCell align="center" sx={{ fontWeight: 700 }}>Stock</TableCell>
+                  {/* <TableCell align="center" sx={{ fontWeight: 700 }}>Stock</TableCell>
                   <TableCell align="center" sx={{ fontWeight: 700 }}>Orders</TableCell>
-                  <TableCell align="right" sx={{ fontWeight: 700 }}>Revenue</TableCell>
+                  <TableCell align="right" sx={{ fontWeight: 700 }}>Revenue</TableCell> */}
                   <TableCell sx={{ fontWeight: 700 }}>Status</TableCell>
                   <TableCell align="center" sx={{ fontWeight: 700 }}>Actions</TableCell>
                 </TableRow>
@@ -390,7 +390,7 @@ const ProductReport: React.FC = () => {
                           {formatCurrency(row.price)}
                         </Typography>
                       </TableCell>
-                      <TableCell align="center">
+                      {/* <TableCell align="center">
                         <Chip
                           label={row.stock}
                           size="small"
@@ -408,7 +408,7 @@ const ProductReport: React.FC = () => {
                         <Typography variant="body2" fontWeight={700} color="primary.main">
                           {formatCurrency(row.revenue)}
                         </Typography>
-                      </TableCell>
+                      </TableCell> */}
                       <TableCell>
                         <Chip
                           label={row.status}
@@ -484,7 +484,7 @@ const ProductReport: React.FC = () => {
                     <Typography variant="caption" color="text.secondary">Unit Price</Typography>
                     <Typography variant="body2" fontWeight={700}>{formatCurrency(selected.price)}</Typography>
                   </Grid>
-                  <Grid size={{ xs: 4 }}>
+                  {/* <Grid size={{ xs: 4 }}>
                     <Typography variant="caption" color="text.secondary">Total Orders</Typography>
                     <Typography variant="body2" fontWeight={700}>{selected.ordersCount}</Typography>
                   </Grid>
@@ -493,7 +493,7 @@ const ProductReport: React.FC = () => {
                     <Typography variant="body2" fontWeight={700} color="primary.main">
                       {formatCurrency(selected.revenue)}
                     </Typography>
-                  </Grid>
+                  </Grid> */}
                 </Grid>
               </Stack>
             </DialogContent>

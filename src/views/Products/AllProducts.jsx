@@ -31,6 +31,10 @@ import {
     AvatarGroup,
     Grid,
     CircularProgress,
+    FormControl,
+    InputLabel,
+    Select,
+    MenuItem,
 } from '@mui/material';
 import {
     Delete as DeleteIcon,
@@ -52,6 +56,7 @@ import { IconEye, IconCheck, IconBan, IconTrash } from '@tabler/icons-react';
 import { useTheme } from '@mui/material/styles';
 import axios from 'axios';
 import { URLS, getMediaUrl } from '../../Url';
+import { hasPermission } from 'src/utils/permissions';
 import StyledIconButton from 'src/components/shared/StyledIconButton';
 
 // components
@@ -127,6 +132,7 @@ const AllProducts = () => {
 
     // Search and pagination state
     const [searchQuery, setSearchQuery] = useState('');
+    const [statusFilter, setStatusFilter] = useState('all');
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(10);
 
@@ -178,7 +184,10 @@ const AllProducts = () => {
 
     // Filter products based on search
     // Filter products based on search (Now handled on server)
-    const filteredProducts = products;
+    // Apply client-side status filtering
+    const filteredProducts = statusFilter === 'all' 
+        ? products 
+        : products.filter(product => product.status === statusFilter);
 
     // Pagination
     const handleChangePage = (event, newPage) => {
@@ -192,6 +201,11 @@ const AllProducts = () => {
 
     const handleSearchChange = (event) => {
         setSearchQuery(event.target.value);
+        setPage(0);
+    };
+
+    const handleStatusFilterChange = (event) => {
+        setStatusFilter(event.target.value);
         setPage(0);
     };
 
@@ -336,41 +350,67 @@ const AllProducts = () => {
                         mb: 2
                     }}
                 >
-                    <CardContent sx={{ p: 0.1, '&:last-child': { pb: 0.5 } }}>
+                    <CardContent sx={{ p: 2.5, '&:last-child': { pb: 2.5 } }}>
                         <Box display="flex" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={2}>
                             <Stack direction="row" spacing={2} alignItems="center">
                                 <ProductIcon sx={{ fontSize: 32, color: 'primary.main' }} />
-                                <Typography variant="h4" fontWeight={600}>
-                                    {title}
-                                </Typography>
+                                <Box>
+                                    <Typography variant="h4" fontWeight={600}>
+                                        {title}
+                                    </Typography>
+                                    <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+                                        Manage and monitor all product listings
+                                    </Typography>
+                                </Box>
+                            </Stack>
+
+                            <Stack direction="row" spacing={1.5} flexWrap="wrap" alignItems="center">
+                                <TextField
+                                    size="small"
+                                    placeholder="Search products..."
+                                    variant="outlined"
+                                    value={searchQuery}
+                                    onChange={handleSearchChange}
+                                    sx={{
+                                        minWidth: { xs: '100%', sm: 230 },
+                                        '& .MuiOutlinedInput-root': {
+                                            bgcolor: 'background.paper',
+                                            borderRadius: 2,
+                                        }
+                                    }}
+                                    InputProps={{
+                                        startAdornment: (
+                                            <InputAdornment position="start">
+                                                <SearchIcon fontSize="small" color="action" />
+                                            </InputAdornment>
+                                        ),
+                                    }}
+                                />
+
+                                <FormControl size="small" sx={{ minWidth: 145 }}>
+                                    <InputLabel>Status</InputLabel>
+                                    <Select
+                                        value={statusFilter}
+                                        label="Status"
+                                        onChange={handleStatusFilterChange}
+                                        sx={{ borderRadius: 2, bgcolor: 'background.paper' }}
+                                    >
+                                        <MenuItem value="all">All Status</MenuItem>
+                                        <MenuItem value="verified">Verified</MenuItem>
+                                        <MenuItem value="pending">Pending</MenuItem>
+                                        {/* <MenuItem value="unverified">Unverified</MenuItem> */}
+                                        <MenuItem value="rejected">Rejected</MenuItem>
+                                    </Select>
+                                </FormControl>
+
                                 <Chip
                                     label={`${filteredProducts.length} Products`}
                                     size="small"
                                     color="primary"
                                     variant="outlined"
+                                    sx={{ fontWeight: 600 }}
                                 />
                             </Stack>
-
-                            <TextField
-                                size="small"
-                                placeholder="Search products..."
-                                variant="outlined"
-                                value={searchQuery}
-                                onChange={handleSearchChange}
-                                sx={{
-                                    minWidth: { xs: '100%', sm: 300 },
-                                    '& .MuiOutlinedInput-root': {
-                                        bgcolor: 'background.paper'
-                                    }
-                                }}
-                                InputProps={{
-                                    startAdornment: (
-                                        <InputAdornment position="start">
-                                            <SearchIcon fontSize="small" color="action" />
-                                        </InputAdornment>
-                                    ),
-                                }}
-                            />
                         </Box>
                     </CardContent>
                 </Card>
@@ -404,7 +444,7 @@ const AllProducts = () => {
                                 <TableCell>Name</TableCell>
                                 <TableCell>Category</TableCell>
                                 <TableCell width="120">Price</TableCell>
-                                <TableCell width="120">AI Price</TableCell>
+                                {/* <TableCell width="120">AI Price</TableCell> */}
                                 {showStatusColumn && <TableCell width="100">Status</TableCell>}
                                 <TableCell>Seller</TableCell>
                                 <TableCell width="60">Video</TableCell>
@@ -474,11 +514,11 @@ const AllProducts = () => {
                                                 {formatPrice(product.price)}
                                             </Typography>
                                         </TableCell>
-                                        <TableCell>
+                                        {/* <TableCell>
                                             <Typography variant="body2" fontWeight={500} color="success.main">
                                                 {formatPrice(product.aiPrice)}
                                             </Typography>
-                                        </TableCell>
+                                        </TableCell> */}
                                         {showStatusColumn && (
                                             <TableCell>
                                                 <Chip
@@ -526,7 +566,7 @@ const AllProducts = () => {
                                                         <IconEye size="20" stroke={1.5} />
                                                     </StyledIconButton>
                                                 </Tooltip>
-                                                {product.status !== 'verified' && (
+                                                {hasPermission('Products', 'edit') && product.status !== 'verified' && (
                                                     <Tooltip title="Approve Product" arrow>
                                                         <StyledIconButton
                                                             size="small"
@@ -537,7 +577,7 @@ const AllProducts = () => {
                                                         </StyledIconButton>
                                                     </Tooltip>
                                                 )}
-                                                {product.status !== 'unverified' && product.status !== 'rejected' && (
+                                                {hasPermission('Products', 'edit') && product.status !== 'unverified' && product.status !== 'rejected' && (
                                                     <Tooltip title="Reject Product" arrow>
                                                         <StyledIconButton
                                                             size="small"
@@ -548,15 +588,17 @@ const AllProducts = () => {
                                                         </StyledIconButton>
                                                     </Tooltip>
                                                 )}
-                                                <Tooltip title="Delete Product" arrow>
-                                                    <StyledIconButton
-                                                        size="small"
-                                                        color="error"
-                                                        onClick={() => handleOpenDeleteDialog(product)}
-                                                    >
-                                                        <IconTrash size="20" stroke={1.5} />
-                                                    </StyledIconButton>
-                                                </Tooltip>
+                                                {hasPermission('Products', 'delete') && (
+                                                    <Tooltip title="Delete Product" arrow>
+                                                        <StyledIconButton
+                                                            size="small"
+                                                            color="error"
+                                                            onClick={() => handleOpenDeleteDialog(product)}
+                                                        >
+                                                            <IconTrash size="20" stroke={1.5} />
+                                                        </StyledIconButton>
+                                                    </Tooltip>
+                                                )}
                                             </Stack>
                                         </TableCell>
                                     </TableRow>
@@ -688,14 +730,14 @@ const AllProducts = () => {
                                 </Grid>
 
                                 {/* AI Price */}
-                                <Grid item xs={12} md={6}>
+                                {/* <Grid item xs={12} md={6}>
                                     <Typography variant="subtitle2" color="text.secondary" gutterBottom>
                                         AI Suggested Price
                                     </Typography>
                                     <Typography variant="h6" fontWeight={600} color="success.main">
                                         {formatPrice(viewProduct.aiPrice)}
                                     </Typography>
-                                </Grid>
+                                </Grid> */}
 
                                 {/* Seller */}
                                 <Grid item xs={12} md={6}>
@@ -746,7 +788,7 @@ const AllProducts = () => {
                         <Button onClick={handleCloseViewDialog} variant="outlined">
                             Close
                         </Button>
-                        {viewProduct?.status !== 'verified' && (
+                        {hasPermission('Products', 'edit') && viewProduct?.status !== 'verified' && (
                             <Button
                                 variant="contained"
                                 color="success"
@@ -756,7 +798,7 @@ const AllProducts = () => {
                                 Approve
                             </Button>
                         )}
-                        {viewProduct?.status !== 'unverified' && viewProduct?.status !== 'rejected' && (
+                        {hasPermission('Products', 'edit') && viewProduct?.status !== 'unverified' && viewProduct?.status !== 'rejected' && (
                             <Button
                                 variant="contained"
                                 color="warning"

@@ -56,6 +56,7 @@ import axios from 'axios';
 import PageContainer from 'src/components/container/PageContainer';
 import StyledIconButton from 'src/components/shared/StyledIconButton';
 import { URLS } from '../../Url';
+import { hasPermission } from 'src/utils/permissions';
 
 function TablePaginationActions(props) {
   const theme = useTheme();
@@ -559,14 +560,16 @@ const SpecificationsValues = () => {
                   </Select>
                 </FormControl>
 
-                <Button
-                  variant="contained"
-                  startIcon={<AddIcon />}
-                  onClick={handleOpenAddDialog}
-                  sx={{ whiteSpace: 'nowrap' }}
-                >
-                  Add Value
-                </Button>
+                {hasPermission('Speacifications Value', 'add') && (
+                  <Button
+                    variant="contained"
+                    startIcon={<AddIcon />}
+                    onClick={handleOpenAddDialog}
+                    sx={{ whiteSpace: 'nowrap' }}
+                  >
+                    Add Value
+                  </Button>
+                )}
               </Stack>
             </Box>
           </CardContent>

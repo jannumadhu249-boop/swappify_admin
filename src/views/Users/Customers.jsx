@@ -31,6 +31,10 @@ import {
     Grid,
     Button,
     Avatar,
+    FormControl,
+    InputLabel,
+    Select,
+    MenuItem,
 } from '@mui/material';
 import {
     Close as CloseIcon,
@@ -140,6 +144,7 @@ const Customers = () => {
 
     // Search and pagination state
     const [searchQuery, setSearchQuery] = useState('');
+    const [kycStatusFilter, setKycStatusFilter] = useState('all');
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(10);
 
@@ -182,8 +187,13 @@ const Customers = () => {
      * Filter customers when search query changes
      * Searches across userUniqueId, name, email, phone
      */
-    // Client-side filtering removed in favor of server-side search
-    const filteredCustomers = customers;
+    // Apply client-side KYC status filtering
+    const filteredCustomers = kycStatusFilter === 'all' 
+        ? customers 
+        : customers.filter(customer => {
+            const customerKycStatus = (customer.KycStatus || '').toLowerCase();
+            return customerKycStatus === kycStatusFilter;
+        });
 
     /**
      * Fetches all customers from API
@@ -299,6 +309,15 @@ const Customers = () => {
      */
     const handleSearchChange = (event) => {
         setSearchQuery(event.target.value);
+        setPage(0);
+    };
+
+    /**
+     * Handles KYC status filter changes
+     */
+    const handleKycStatusFilterChange = (event) => {
+        setKycStatusFilter(event.target.value);
+        setPage(0);
     };
 
     /**
@@ -425,41 +444,66 @@ const Customers = () => {
                         mb: 2
                     }}
                 >
-                    <CardContent sx={{ p: 0.1, '&:last-child': { pb: 0.5 } }}>
+                    <CardContent sx={{ p: 2.5, '&:last-child': { pb: 2.5 } }}>
                         <Box display="flex" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={2}>
                             <Stack direction="row" spacing={2} alignItems="center">
                                 <CustomersIcon sx={{ fontSize: 32, color: 'primary.main' }} />
-                                <Typography variant="h4" fontWeight={600}>
-                                    Customers / Buyers
-                                </Typography>
+                                <Box>
+                                    <Typography variant="h4" fontWeight={600}>
+                                        Customers / Buyers
+                                    </Typography>
+                                    <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+                                        Manage and monitor customer accounts
+                                    </Typography>
+                                </Box>
+                            </Stack>
+
+                            <Stack direction="row" spacing={1.5} flexWrap="wrap" alignItems="center">
+                                <TextField
+                                    size="small"
+                                    placeholder="Search customers..."
+                                    variant="outlined"
+                                    value={searchQuery}
+                                    onChange={handleSearchChange}
+                                    sx={{
+                                        minWidth: { xs: '100%', sm: 230 },
+                                        '& .MuiOutlinedInput-root': {
+                                            bgcolor: 'background.paper',
+                                            borderRadius: 2,
+                                        }
+                                    }}
+                                    InputProps={{
+                                        startAdornment: (
+                                            <InputAdornment position="start">
+                                                <SearchIcon fontSize="small" color="action" />
+                                            </InputAdornment>
+                                        ),
+                                    }}
+                                />
+
+                                <FormControl size="small" sx={{ minWidth: 145 }}>
+                                    <InputLabel>KYC Status</InputLabel>
+                                    <Select
+                                        value={kycStatusFilter}
+                                        label="KYC Status"
+                                        onChange={handleKycStatusFilterChange}
+                                        sx={{ borderRadius: 2, bgcolor: 'background.paper' }}
+                                    >
+                                        <MenuItem value="all">All Status</MenuItem>
+                                        <MenuItem value="verified">Verified</MenuItem>
+                                        <MenuItem value="pending">Pending</MenuItem>
+                                        <MenuItem value="rejected">Rejected</MenuItem>
+                                    </Select>
+                                </FormControl>
+
                                 <Chip
                                     label={`${filteredCustomers.length} Users`}
                                     size="small"
                                     color="primary"
                                     variant="outlined"
+                                    sx={{ fontWeight: 600 }}
                                 />
                             </Stack>
-
-                            <TextField
-                                size="small"
-                                placeholder="Search customers..."
-                                variant="outlined"
-                                value={searchQuery}
-                                onChange={handleSearchChange}
-                                sx={{
-                                    minWidth: { xs: '100%', sm: 300 },
-                                    '& .MuiOutlinedInput-root': {
-                                        bgcolor: 'background.paper'
-                                    }
-                                }}
-                                InputProps={{
-                                    startAdornment: (
-                                        <InputAdornment position="start">
-                                            <SearchIcon fontSize="small" color="action" />
-                                        </InputAdornment>
-                                    ),
-                                }}
-                            />
                         </Box>
                     </CardContent>
                 </Card>

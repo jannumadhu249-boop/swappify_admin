@@ -11,7 +11,7 @@ export const getMediaUrl = (path) => {
     if (!path || typeof path !== 'string') return '';
     const trimmed = path.trim();
     if (!trimmed) return '';
-    
+
     // If already a full URL or data URI, return as-is
     if (
         trimmed.startsWith('http://') ||
@@ -21,23 +21,25 @@ export const getMediaUrl = (path) => {
     ) {
         return trimmed;
     }
-    
-    // Normalize all backslashes to forward slashes
+
+    /**
+     * Normalize all backslashes to forward slashes
+     */
     const normalized = trimmed.replace(/\\/g, '/');
-    
+
     // Try to extract the uploads path from various formats:
     // 1. "/var/www/html/swapify/api/uploads/..." -> "uploads/..."
     // 2. "C:/Moironix projects/bydho/uploads/..." -> "uploads/..."
     // 3. "uploads/..." -> "uploads/..."
     const uploadsMatch = normalized.match(/(?:^|\/)(uploads\/.+)$/i);
-    
+
     if (uploadsMatch) {
         // Found 'uploads/' in the path
         const cleanPath = uploadsMatch[1];
         const cleanBase = imageUrl.endsWith('/') ? imageUrl : `${imageUrl}/`;
         return `${cleanBase}${cleanPath}`;
     }
-    
+
     // If no 'uploads/' found, treat as relative path and clean leading slashes
     const cleanPath = normalized.replace(/^\/+/, '');
     const cleanBase = imageUrl.endsWith('/') ? imageUrl : `${imageUrl}/`;
@@ -190,7 +192,7 @@ export const URLS = {
     GetAllContactUs: Url + "v1/swapify/admin/contactus/getAllContactUs",
 
     //Dashboard
-    GetDashboard: Url + "v1/swapify/admin/dashboard/getDashboard",
+    GetDashboard: Url + "v1/swapify/admin/dashboard/getDashboard",                                                                                                                                                                                                              
 
     //Specifications
     GetSpecifications: Url + "v1/swapify/admin/specification/getAllSpecifications",

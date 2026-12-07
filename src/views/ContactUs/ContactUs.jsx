@@ -87,7 +87,7 @@ const getTypeConfig = (type) => {
     switch (type) {
         case 'contact_bydho':
             return {
-                label: 'Contact Bydho',
+                label: 'Contact Swappify',
                 color: 'secondary',
                 bg: '#f3e8ff',
                 text: '#7e22ce',
@@ -319,9 +319,9 @@ const ContactUs = () => {
     // Email direct reply action
     const handleEmailReply = (contact) => {
         if (!contact?.email) return;
-        const subject = encodeURIComponent(`Re: ${contact.subject || 'Your inquiry on Bydho'}`);
+        const subject = encodeURIComponent(`Re: ${contact.subject || 'Your inquiry on Swappify'}`);
         const body = encodeURIComponent(
-            `Hi ${contact.name || 'there'},\n\nThank you for reaching out to Bydho.\n\nIn response to your inquiry:\n"${contact.message || ''}"\n\nBest regards,\nBydho Support Team`
+            `Hi ${contact.name || 'there'},\n\nThank you for reaching out to Swappify.\n\nIn response to your inquiry:\n"${contact.message || ''}"\n\nBest regards,\nSwappify Support Team`
         );
         window.location.href = `mailto:${contact.email}?subject=${subject}&body=${body}`;
     };

@@ -51,6 +51,7 @@ import axios from 'axios';
 // components
 import PageContainer from 'src/components/container/PageContainer';
 import { URLS } from '../../Url';
+import { hasPermission } from 'src/utils/permissions';
 
 /**
  * Custom Pagination Actions Component
@@ -623,17 +624,19 @@ const Department = () => {
                     ),
                   }}
                 />
-                <Button
-                  variant="contained"
-                  startIcon={<AddIcon />}
-                  onClick={handleOpenAddDialog}
-                  sx={{
-                    whiteSpace: 'nowrap',
-                    width: { xs: '100%', sm: 'auto' }
-                  }}
-                >
-                  Add Department
-                </Button>
+                {hasPermission('Departments', 'add') && (
+                  <Button
+                    variant="contained"
+                    startIcon={<AddIcon />}
+                    onClick={handleOpenAddDialog}
+                    sx={{
+                      whiteSpace: 'nowrap',
+                      width: { xs: '100%', sm: 'auto' }
+                    }}
+                  >
+                    Add Department
+                  </Button>
+                )}
               </Stack>
             </Box>
           </CardContent>
@@ -742,24 +745,28 @@ const Department = () => {
                       </TableCell>
                       <TableCell align="center">
                         <Stack direction="row" spacing={1} justifyContent="center">
-                          <Tooltip title="Edit Department" arrow>
-                            <StyledIconButton
-                              size="small"
-                              color="primary"
-                              onClick={() => handleOpenEditDialog(department)}
-                            >
-                              <IconPencil size="20" stroke={1.5} />
-                            </StyledIconButton>
-                          </Tooltip>
-                          <Tooltip title="Delete Department" arrow>
-                            <StyledIconButton
-                              size="small"
-                              color="error"
-                              onClick={() => handleOpenDeleteDialog(department)}
-                            >
-                              <IconTrash size="20" stroke={1.5} />
-                            </StyledIconButton>
-                          </Tooltip>
+                          {hasPermission('Departments', 'edit') && (
+                            <Tooltip title="Edit Department" arrow>
+                              <StyledIconButton
+                                size="small"
+                                color="primary"
+                                onClick={() => handleOpenEditDialog(department)}
+                              >
+                                <IconPencil size="20" stroke={1.5} />
+                              </StyledIconButton>
+                            </Tooltip>
+                          )}
+                          {hasPermission('Departments', 'delete') && (
+                            <Tooltip title="Delete Department" arrow>
+                              <StyledIconButton
+                                size="small"
+                                color="error"
+                                onClick={() => handleOpenDeleteDialog(department)}
+                              >
+                                <IconTrash size="20" stroke={1.5} />
+                              </StyledIconButton>
+                            </Tooltip>
+                          )}
                         </Stack>
                       </TableCell>
                     </TableRow>

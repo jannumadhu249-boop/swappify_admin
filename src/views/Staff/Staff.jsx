@@ -61,6 +61,7 @@ import StyledIconButton from 'src/components/shared/StyledIconButton';
 // components
 import PageContainer from 'src/components/container/PageContainer';
 import { URLS, getMediaUrl } from '../../Url';
+import { hasPermission } from 'src/utils/permissions';
 
 /**
  * Custom Pagination Actions Component
@@ -825,17 +826,19 @@ const Staff = () => {
                     ),
                   }}
                 />
-                <Button
-                  variant="contained"
-                  startIcon={<AddIcon />}
-                  onClick={handleOpenAddDialog}
-                  sx={{
-                    whiteSpace: 'nowrap',
-                    width: { xs: '100%', sm: 'auto' }
-                  }}
-                >
-                  Add Staff
-                </Button>
+                {hasPermission('Staff', 'add') && (
+                  <Button
+                    variant="contained"
+                    startIcon={<AddIcon />}
+                    onClick={handleOpenAddDialog}
+                    sx={{
+                      whiteSpace: 'nowrap',
+                      width: { xs: '100%', sm: 'auto' }
+                    }}
+                  >
+                    Add Staff
+                  </Button>
+                )}
               </Stack>
             </Box>
           </CardContent>
@@ -972,24 +975,28 @@ const Staff = () => {
                               <IconEye size="20" stroke={1.5} />
                             </StyledIconButton>
                           </Tooltip>
-                          <Tooltip title="Edit Staff" arrow>
-                            <StyledIconButton
-                              size="small"
-                              color="primary"
-                              onClick={() => handleOpenEditDialog(member)}
-                            >
-                              <IconPencil size="20" stroke={1.5} />
-                            </StyledIconButton>
-                          </Tooltip>
-                          <Tooltip title="Delete Staff" arrow>
-                            <StyledIconButton
-                              size="small"
-                              color="error"
-                              onClick={() => handleOpenDeleteDialog(member)}
-                            >
-                              <IconTrash size="20" stroke={1.5} />
-                            </StyledIconButton>
-                          </Tooltip>
+                          {hasPermission('Staff', 'edit') && (
+                            <Tooltip title="Edit Staff" arrow>
+                              <StyledIconButton
+                                size="small"
+                                color="primary"
+                                onClick={() => handleOpenEditDialog(member)}
+                              >
+                                <IconPencil size="20" stroke={1.5} />
+                              </StyledIconButton>
+                            </Tooltip>
+                          )}
+                          {hasPermission('Staff', 'delete') && (
+                            <Tooltip title="Delete Staff" arrow>
+                              <StyledIconButton
+                                size="small"
+                                color="error"
+                                onClick={() => handleOpenDeleteDialog(member)}
+                              >
+                                <IconTrash size="20" stroke={1.5} />
+                              </StyledIconButton>
+                            </Tooltip>
+                          )}
                         </Stack>
                       </TableCell>
                     </TableRow>

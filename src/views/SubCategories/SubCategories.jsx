@@ -60,6 +60,7 @@ import axios from 'axios';
 // components
 import PageContainer from 'src/components/container/PageContainer';
 import { URLS, getMediaUrl } from '../../Url';
+import { hasPermission } from 'src/utils/permissions';
 
 /**
  * Custom Pagination Actions Component
@@ -730,14 +731,16 @@ const SubCategories = () => {
                   </Select>
                 </FormControl>
 
-                <Button
-                  variant="contained"
-                  startIcon={<AddIcon />}
-                  onClick={handleOpenAddDialog}
-                  sx={{ whiteSpace: 'nowrap' }}
-                >
-                  Add SubCategory
-                </Button>
+                {hasPermission('Sub-Categories', 'add') && (
+                  <Button
+                    variant="contained"
+                    startIcon={<AddIcon />}
+                    onClick={handleOpenAddDialog}
+                    sx={{ whiteSpace: 'nowrap' }}
+                  >
+                    Add SubCategory
+                  </Button>
+                )}
               </Stack>
             </Box>
           </CardContent>
@@ -872,30 +875,34 @@ const SubCategories = () => {
                               <VisibilityIcon fontSize="small" />
                             </IconButton>
                           </Tooltip>
-                          <Tooltip title="Edit SubCategory" arrow>
-                            <IconButton
-                              size="small"
-                              color="primary"
-                              onClick={() => handleOpenEditDialog(subCategory)}
-                              sx={{
-                                '&:hover': { bgcolor: 'primary.lighter' }
-                              }}
-                            >
-                              <EditIcon fontSize="small" />
-                            </IconButton>
-                          </Tooltip>
-                          <Tooltip title="Delete SubCategory" arrow>
-                            <IconButton
-                              size="small"
-                              color="error"
-                              onClick={() => handleOpenDeleteDialog(subCategory)}
-                              sx={{
-                                '&:hover': { bgcolor: 'error.lighter' }
-                              }}
-                            >
-                              <DeleteIcon fontSize="small" />
-                            </IconButton>
-                          </Tooltip>
+                          {hasPermission('Sub-Categories', 'edit') && (
+                            <Tooltip title="Edit SubCategory" arrow>
+                              <IconButton
+                                size="small"
+                                color="primary"
+                                onClick={() => handleOpenEditDialog(subCategory)}
+                                sx={{
+                                  '&:hover': { bgcolor: 'primary.lighter' }
+                                }}
+                              >
+                                <EditIcon fontSize="small" />
+                              </IconButton>
+                            </Tooltip>
+                          )}
+                          {hasPermission('Sub-Categories', 'delete') && (
+                            <Tooltip title="Delete SubCategory" arrow>
+                              <IconButton
+                                size="small"
+                                color="error"
+                                onClick={() => handleOpenDeleteDialog(subCategory)}
+                                sx={{
+                                  '&:hover': { bgcolor: 'error.lighter' }
+                                }}
+                              >
+                                <DeleteIcon fontSize="small" />
+                              </IconButton>
+                            </Tooltip>
+                          )}
                         </Stack>
                       </TableCell>
                     </TableRow>

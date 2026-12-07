@@ -79,10 +79,10 @@ const TopCards = ({ summary, loading }) => {
     //   lightBg: alpha('#fa709a', isDark ? 0.16 : 0.09),
     //   iconColor: '#fa709a',
     // },
-      {
+    {
       icon: IconPackage,
       title: 'Total Tickets',
-      digits: summary?.totalProducts != null ? summary.totalProducts.toLocaleString('en-IN') : '0',
+      digits: summary?.totalTickets != null ? summary.totalTickets.toLocaleString('en-IN') : '0',
       subtitle: 'Support Tickets',
       path: '/tickets',
       gradient: 'linear-gradient(135deg, #fa709a 0%, #fee140 100%)',

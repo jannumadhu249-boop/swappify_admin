@@ -325,7 +325,7 @@ const CustomerReport: React.FC = () => {
                   <TableCell sx={{ fontWeight: 700 }}>Contact</TableCell>
                   <TableCell sx={{ fontWeight: 700 }}>City</TableCell>
                   <TableCell sx={{ fontWeight: 700 }}>KYC Status</TableCell>
-                  <TableCell align="center" sx={{ fontWeight: 700 }}>Orders</TableCell>
+                  {/* <TableCell align="center" sx={{ fontWeight: 700 }}>Orders</TableCell> */}
                   <TableCell align="right" sx={{ fontWeight: 700 }}>Total Spent</TableCell>
                   <TableCell align="center" sx={{ fontWeight: 700 }}>Rewards</TableCell>
                   <TableCell sx={{ fontWeight: 700 }}>Status</TableCell>
@@ -376,11 +376,11 @@ const CustomerReport: React.FC = () => {
                           sx={{ fontWeight: 600 }}
                         />
                       </TableCell>
-                      <TableCell align="center">
+                      {/* <TableCell align="center">
                         <Typography variant="body2" fontWeight={600}>
                           {row.totalOrders}
                         </Typography>
-                      </TableCell>
+                      </TableCell> */}
                       <TableCell align="right">
                         <Typography variant="body2" fontWeight={700} color="primary.main">
                           {formatCurrency(row.totalSpent)}
@@ -463,10 +463,10 @@ const CustomerReport: React.FC = () => {
                       <Chip label={selected.kycStatus} size="small" color={KYC_COLOR_MAP[selected.kycStatus]} />
                     </Box>
                   </Grid>
-                  <Grid size={{ xs: 4 }}>
+                  {/* <Grid size={{ xs: 4 }}>
                     <Typography variant="caption" color="text.secondary">Total Orders</Typography>
                     <Typography variant="body2" fontWeight={700}>{selected.totalOrders}</Typography>
-                  </Grid>
+                  </Grid> */}
                   <Grid size={{ xs: 4 }}>
                     <Typography variant="caption" color="text.secondary">Reward Points</Typography>
                     <Typography variant="body2" fontWeight={700}>{selected.rewardPoints}</Typography>

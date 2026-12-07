@@ -60,6 +60,7 @@ import axios from 'axios';
 import PageContainer from 'src/components/container/PageContainer';
 import StyledIconButton from 'src/components/shared/StyledIconButton';
 import { URLS } from '../../Url';
+import { hasPermission } from 'src/utils/permissions';
 
 const STORAGE_KEYS = {
   VALUES: 'bydho_specification_values',
@@ -596,14 +597,16 @@ const Specifications = () => {
                   </Select>
                 </FormControl>
 
-                <Button
-                  variant="contained"
-                  startIcon={<AddIcon />}
-                  onClick={handleOpenAddDialog}
-                  sx={{ whiteSpace: 'nowrap' }}
-                >
-                  Add Specification
-                </Button>
+                {hasPermission('Specifications', 'add') && (
+                  <Button
+                    variant="contained"
+                    startIcon={<AddIcon />}
+                    onClick={handleOpenAddDialog}
+                    sx={{ whiteSpace: 'nowrap' }}
+                  >
+                    Add Specification
+                  </Button>
+                )}
               </Stack>
             </Box>
           </CardContent>
